@@ -1,0 +1,43 @@
+program sample_middle_square;
+
+{$IFDEF FPC}
+  {$MODE DELPHI}
+{$ENDIF}
+
+uses
+  SysUtils,
+  prng.middle_square in '../src/prng.middle_square.pas';
+
+var
+  PRNG: TMiddleSquare;
+  i: Integer;
+begin
+  Writeln('Middle-Square PRNG Sample (4 digits)');
+  Writeln('Seed: 1234');
+  Writeln('-----------------------------------');
+  
+  PRNG := TMiddleSquare.Create(1234, 4);
+  try
+    for i := 1 to 10 do
+    begin
+      Writeln(Format('Random number %2d: %4.4d', [i, PRNG.Next]));
+    end;
+  finally
+    PRNG.Free;
+  end;
+  
+  Writeln;
+  Writeln('Middle-Square PRNG Sample (6 digits)');
+  Writeln('Seed: 123456');
+  Writeln('-----------------------------------');
+  
+  PRNG := TMiddleSquare.Create(123456, 6);
+  try
+    for i := 1 to 10 do
+    begin
+      Writeln(Format('Random number %2d: %6.6d', [i, PRNG.Next]));
+    end;
+  finally
+    PRNG.Free;
+  end;
+end.
