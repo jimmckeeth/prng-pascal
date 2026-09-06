@@ -1,0 +1,85 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+A collection of PseudoRandom Number Generators in Object Pascal, written to compile under **both Free Pascal and Delphi** from the same sources. `README.md` holds the master table of generators ordered by year, maps each to its unit and class, and lists what is still missing. `GENERATORS.md` describes each algorithm and how it was validated — read it before touching a generator.
+
+**Reference material lives in `/home/jim/git/randomness/docs/`** (outside this repo): the source papers, a `wikipedia/` folder of algorithm pages, and `mixmax_release_200beta/`, which is Savvidy's actual C release. Check there before implementing from memory — it settled two generators that were wrong.
+
+## Build & test (Free Pascal — the toolchain installed here)
+
+There is no makefile or build script; invoke `fpc` directly from the repo root:
+
+```sh
+mkdir -p out    # fpc does not create its own output directory
+
+# build + run one test (exit code 1 on failure). -Fu./tests picks up the shared runner.
+fpc -Fu./src -Fu./tests -FE./out -FU./out ./tests/test_mt19937.dpr && ./out/test_mt19937
+
+# the whole suite
+for f in tests/test_*.dpr; do n=$(basename $f .dpr); \
+  fpc -Fu./src -Fu./tests -FE./out -FU./out $f >/dev/null && ./out/$n; done
+
+# every generator side by side
+fpc -Fu./src -FE./out -FU./out ./samples/sample_all.dpr && ./out/sample_all
+```
+
+`-FE./out` matters: the test runner resolves fixtures as `ExtractFilePath(ParamStr(0)) + '../tests/data/<name>.csv'`, so the binary must live exactly one directory below the repo root. Anything that builds a program — including the Lazarus `.lpi` files, whose `<Target>` is set to `../out/<name>` for this reason — must keep that depth.
+
+Lazarus project files exist for some samples (`lazbuild samples/sample_bbs.lpi`), but the `fpc` command line above is the reliable path since not every program has one. An `.lpi` needs `<OtherUnitFiles Value="../src"/>` to resolve `prng.core`.
+
+## Delphi
+
+Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutput=..\out`, `DCC_UnitSearchPath=..\src`). These list only `MainSource` and rely on the search path, so adding a unit under `src/` or `tests/` needs no `.dproj` edit. No Delphi compiler is present in this environment, so `.dproj` changes cannot be verified here — when adding a program, copy an existing `.dproj` and update the project name and GUID rather than generating one.
+
+Keep `{$IFDEF FPC}{$MODE DELPHI}{$ENDIF}` at the top of every unit and program; that header is what makes the FPC build accept Delphi syntax. Generator units follow it with `{$Q-}{$R-}`: nearly all of these algorithms rely on unsigned wraparound being silent, and a Delphi Debug configuration with overflow checking on would turn correct behaviour into exceptions. Source directives override project settings, which is why they belong in the unit.
+
+Only 64-bit FPC gets exercised here, so watch for constructs that pass locally and fail elsewhere: a pointer cast must go through `NativeUInt` (`UInt64(NativeUInt(Self))`), and inline declarations (`for var i := ...`) are Delphi 10.3+ only — FPC rejects them. ## Architecture
+
+`src/prng.core.pas` defines the two base classes every generator derives from:
+
+- `TCustomPRNG` — a plain `TObject`. Subclasses override the protected `SetSeed` and the public `Next: UInt32`. The inherited `Randomize` seeds from `TThread.GetTickCount64 xor UInt64(NativeUInt(Self))`.
+- `TBitPRNG` — for generators whose native output is one bit. Descendants implement `NextBit: Byte`; the inherited `Next` packs 32 of them, LSB first. `TBlumBlumShub` and `TLFSR` use this.
+
+`prng.core` also holds the primitives the generators share: `RotL32` / `RotL64`, `SplitMix64` (expands one seed into a wider state — feeding a counter straight into xoroshiro or MIXMAX starts them in a low-entropy corner), and `SeedStep32` (fills the lagged generators' tables).
+
+**Lifetime is manual and explicit.** `TCustomPRNG` is deliberately *not* an interfaced object: whoever calls `Create` frees the instance, or hands ownership to `SetDefaultPRNG`. An earlier version derived from `TInterfacedObject` while the samples also called `.Free`, which put two ownership models on the same instance — don't reintroduce that.
+
+The global entry points are `DefaultPRNG` (a function, nil until installed), `SetDefaultPRNG(APRNG, AOwnsInstance = True)`, and the `Randomize` / `RandomNumber` wrappers that mirror the RTL's `Randomize` / `Random` shape. `SetDefaultPRNG` frees the generator it replaces when it owned it. **No unit installs itself as the default in its `initialization`** — that made the winner depend on unit initialization order and allocated a generator merely because someone `uses`-ed it. The host application chooses.
+
+Generator units (`src/prng.<name>.pas`) each define one class, take their algorithm parameters through a constructor alongside the seed, and expose the raw `State` as a read-only property so tests and samples can show the internals.
+
+Every generator takes `(seed, param)` — the param being a variant, order, polynomial, multiplier or key — which is why one fixture shape and one test template cover all of them. 64-bit generators add `Next64`, with `Next` returning its high 32 bits (the low bits of an additive output are the weak ones). `TMiddleSquare` and `TLehmer` span less than the full 32-bit range by construction, so a uniformity check that assumes `2^32` will misreport them.
+
+### Seed and range invariants
+
+`SetSeed` is the chokepoint for these, because `Randomize` calls it with a full 64-bit value, not just the constructor with a tidy one:
+
+- `TMiddleSquare.SetSeed` reduces `mod FModulo`. The constructor's `ADigits <= 8` cap is what keeps `FState * FState` inside a `UInt64`; an unreduced seed walks straight around that cap.
+- `TBlumBlumShub.SetSeed` reduces `mod FM`, then advances to the next residue that is `>= 2` and coprime to `M`. 0 and 1 are fixed points and a seed sharing a factor with `M` collapses onto a short cycle. It advances rather than raising so `Randomize` cannot fail on an unlucky draw; this terminates because `M - 1` is always coprime to `M`.
+- `TACORN.SetSeed` gives every ladder level its own `SplitMix64` value. Filling the ladder with one small seed leaves the low levels near zero, and since level m advances by level m-1, the top level barely moves for thousands of steps and emits repeated values.
+- `TBlumBlumShub.MulMod` has two paths: a single multiply when `M` fits in 32 bits (exact, and ~64x faster — this covers every modulus from the `Create(Seed, P, Q)` overload), and the shift-add fallback above that. The constructor rejects `M > 2^63-1`, where the fallback's own `Res + A` and `A shl 1` would overflow.
+
+## Tests
+
+`tests/prng.testrunner.pas` holds the whole harness; the per-generator `.dpr` files just supply a factory and call `RunFixture`. There is no test framework — a mismatch is a `Writeln` plus `Halt(1)`, and an empty fixture is treated as a failure so a missing CSV can't report success.
+
+**Fixture provenance.** Expected values come from independent implementations, never from this Pascal — regenerating a fixture from the code under test throws the whole point away. `GENERATORS.md` records which of four kinds of evidence each generator has; the strongest available ones are published vectors (Lehmer, LCG, MT19937) and a reference implementation actually run (MIXMAX, against Savvidy's C release compiled at N=17).
+
+**Fixtures alone are not enough, and this has bitten twice.** They prove agreement with a source, not soundness, and cannot catch a shared misreading of a spec. A separate statistical check — mean, per-bit balance and repeated consecutive outputs over 200k draws — found both: ACORN seeded every ladder level identically, so the top level barely moved for thousands of steps; and xorshiftr+ was built from all-right shifts, a singular matrix where bits only migrate downward until some output bits stick at 0 forever. Both had passing fixtures. Two further errors were found only by consulting the source material: MIXMAX at N=17 needs `SPECIALMUL = 36` (the rotate term), and the R in xorshiftR+ means *reduced*, not *right*. Run the statistical check on anything new, and prefer a reference implementation to a plausible reading.
+
+Fixtures in `tests/data/<generator>.csv` share one shape: a header row that is skipped, a seed column, the generator's parameter column, then one expected value per step (any number of them; rows with fewer than 3 columns are ignored). `RunFixture` takes an optional sampler — `SampleNext` (the default) reads `Next`, `SampleBit` reads `NextBit` from a `TBitPRNG`. **Add coverage by appending rows to the CSV**, not by editing the test program. Several rows exist specifically to pin the seed invariants above (a middle-square seed exceeding its digit domain; BBS seeds that reduce to 0 or share a factor with `M`).
+
+## Adding a generator
+
+1. `src/prng.<name>.pas` — subclass `TCustomPRNG`, or `TBitPRNG` if it produces one bit at a time. Constructor is `Create(ASeed: UInt64; AParam: UInt64 = <default>)`, which keeps it compatible with the shared test template.
+2. `tests/data/<name>.csv` — generate from an independent implementation, not from the new Pascal. Use published vectors as rows if the algorithm has any.
+3. `tests/test_<name>.dpr` + `.dproj` — copy an existing pair; the body is a factory function plus one `RunFixture` call.
+4. Add it to `samples/sample_all.dpr`.
+5. Run the statistical check before believing it — fixtures cannot see a degenerate generator.
+6. Record it in `GENERATORS.md` with what its validation actually is.
+7. Tick the ✅ in the `README.md` table and add the unit/class row.
+
+`TXorshiftRPlus` is the only unit still without an upstream reference *run*: its algorithm is pinned to the paper (variation 3, §5.6) but no published output sequence exists to diff against. Everything else is either matched to published vectors, to a reference implementation, or to hand-computed arithmetic.

@@ -6,6 +6,7 @@ program sample_middle_square;
 
 uses
   SysUtils,
+  prng.core in '../src/prng.core.pas',
   prng.middle_square in '../src/prng.middle_square.pas';
 
 var
@@ -39,5 +40,18 @@ begin
     end;
   finally
     PRNG.Free;
+  end;
+  
+  Writeln;
+  Writeln('Global PRNG Sample (using Middle-square as default)');
+  Writeln('-----------------------------------');
+  // The host application chooses which generator backs the global functions.
+  // The interface reference is released when prng.core finalizes.
+  SetDefaultPRNG(TMiddleSquare.Create(12345678, 8));
+  // Randomize uses high-res timer to set a random seed on the default PRNG
+  Randomize;
+  for i := 1 to 5 do
+  begin
+    Writeln(Format('Global Random %2d: %8.8d', [i, RandomNumber]));
   end;
 end.

@@ -1,6 +1,6 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <ProjectGuid>{11111111-1111-1111-1111-111111111111}</ProjectGuid>
+    <ProjectGuid>{4572F1DB-88FE-4F6D-8867-71531789F795}</ProjectGuid>
     <MainSource>test_middle_square.dpr</MainSource>
     <Config Condition="'$(Config)'==''">Debug</Config>
     <Platform Condition="'$(Platform)'==''">Win32</Platform>

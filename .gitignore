@@ -1,0 +1,27 @@
+# Build output
+out/
+*.o
+*.ppu
+*.a
+*.compiled
+*.dcu
+*.exe
+*.res
+
+# Lazarus session state and backups (keep .lpi, drop .lps)
+*.lps
+backup/
+
+# Delphi per-user and IDE state (keep .dproj, drop the rest)
+*.identcache
+*.local
+*.dsk
+*.stat
+__history/
+__recovery/
+Win32/
+Win64/
+Android/
+Android64/
+Linux64/
+OSX64/

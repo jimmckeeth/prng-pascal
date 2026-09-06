@@ -1,0 +1,73 @@
+unit prng.acorn;
+
+{$IFDEF FPC}
+  {$MODE DELPHI}
+{$ENDIF}
+{$Q-}{$R-}
+
+interface
+
+uses
+  SysUtils, prng.core;
+
+type
+  { TACORN }
+  // Additive COngruential Random Number generator. A ladder of k+1 values is
+  // carried forward, each level accumulating the one below it:
+  //   Y[n][0] := Y[n-1][0]                        (the seed, held constant)
+  //   Y[n][m] := (Y[n][m-1] + Y[n-1][m]) mod M    for m = 1..k
+  // The output is the top level. M is 2^60 and the seed is forced odd, which is
+  // the condition for the full period.
+  TACORN = class(TCustomPRNG)
+  private
+    FY: array of UInt64;
+    FOrder: Integer;
+  protected
+    procedure SetSeed(ASeed: UInt64); override;
+  public
+    constructor Create(ASeed: UInt64; AOrder: UInt64 = 10);
+    function Next: UInt32; override;
+    property Order: Integer read FOrder;
+  end;
+
+implementation
+
+const
+  AcornModulus = UInt64(1) shl 60;
+
+constructor TACORN.Create(ASeed: UInt64; AOrder: UInt64);
+begin
+  inherited Create;
+  if (AOrder < 1) or (AOrder > 64) then
+    raise Exception.Create('Order must be between 1 and 64');
+  FOrder := Integer(AOrder);
+  SetLength(FY, FOrder + 1);
+  SetSeed(ASeed);
+end;
+
+procedure TACORN.SetSeed(ASeed: UInt64);
+var
+  i: Integer;
+  S: UInt64;
+begin
+  // Every level needs its own starting value. Filling the whole ladder with one
+  // small seed leaves the low levels near zero, and since level m advances by
+  // level m-1, the top level then barely moves for thousands of steps -- it
+  // emits repeated values before it warms up.
+  S := ASeed;
+  for i := 0 to FOrder do
+    FY[i] := SplitMix64(S) mod AcornModulus;
+  FY[0] := FY[0] or 1;
+end;
+
+function TACORN.Next: UInt32;
+var
+  m: Integer;
+begin
+  // Both operands are below 2^60, so the sum cannot overflow before the mod.
+  for m := 1 to FOrder do
+    FY[m] := (FY[m] + FY[m - 1]) mod AcornModulus;
+  Result := UInt32(FY[FOrder] shr 28); // top 32 of 60 bits
+end;
+
+end.
