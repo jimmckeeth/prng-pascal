@@ -1,4 +1,4 @@
-unit prng.acorn;
+unit Holon.PRNG.ACORN;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.acorn;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TACORN }

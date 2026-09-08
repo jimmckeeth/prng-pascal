@@ -6,9 +6,9 @@ program test_lfsr;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.lfsr in '../src/prng.lfsr.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.LFSR in '../src/Holon.PRNG.LFSR.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTLFSR(ASeed, AParam: UInt64): TCustomPRNG;
 begin

@@ -1,4 +1,4 @@
-unit prng.core;
+unit Holon.PRNG.Core;
 
 {$IFDEF FPC}
   {$MODE DELPHI}

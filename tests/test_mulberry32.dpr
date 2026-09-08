@@ -6,9 +6,9 @@ program test_mulberry32;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.mulberry32 in '../src/prng.mulberry32.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.Mulberry32 in '../src/Holon.PRNG.Mulberry32.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTMulberry32(ASeed, AParam: UInt64): TCustomPRNG;
 begin

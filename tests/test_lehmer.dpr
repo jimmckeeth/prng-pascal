@@ -6,9 +6,9 @@ program test_lehmer;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.lehmer in '../src/prng.lehmer.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.Lehmer in '../src/Holon.PRNG.Lehmer.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTLehmer(ASeed, AParam: UInt64): TCustomPRNG;
 begin

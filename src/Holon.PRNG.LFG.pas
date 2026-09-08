@@ -1,4 +1,4 @@
-unit prng.lfg;
+unit Holon.PRNG.LFG;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.lfg;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TLaggedFibonacci }

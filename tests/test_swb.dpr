@@ -6,9 +6,9 @@ program test_swb;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.swb in '../src/prng.swb.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.SWB in '../src/Holon.PRNG.SWB.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTSubtractWithBorrow(ASeed, AParam: UInt64): TCustomPRNG;
 begin

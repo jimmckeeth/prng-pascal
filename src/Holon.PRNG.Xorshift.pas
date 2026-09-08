@@ -1,4 +1,4 @@
-unit prng.xorshift;
+unit Holon.PRNG.Xorshift;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.xorshift;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TXorshift }

@@ -1,4 +1,4 @@
-unit prng.squares;
+unit Holon.PRNG.Squares;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.squares;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 const
   // One of Widynski's published keys: an odd 64-bit constant with well mixed

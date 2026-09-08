@@ -1,4 +1,4 @@
-unit prng.xoroshiro128plus;
+unit Holon.PRNG.Xoroshiro128Plus;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.xoroshiro128plus;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TXoroshiro128Plus }

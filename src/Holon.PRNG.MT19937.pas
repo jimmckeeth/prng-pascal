@@ -1,4 +1,4 @@
-unit prng.mt19937;
+unit Holon.PRNG.MT19937;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.mt19937;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TMersenneTwister }

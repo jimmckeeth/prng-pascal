@@ -29,11 +29,11 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="../src/prng.core.pas"/>
+        <Filename Value="../src/Holon.PRNG.Core.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="../src/prng.bbs.pas"/>
+        <Filename Value="../src/Holon.PRNG.BBS.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>

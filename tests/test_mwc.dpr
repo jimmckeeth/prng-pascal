@@ -6,9 +6,9 @@ program test_mwc;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.mwc in '../src/prng.mwc.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.MWC in '../src/Holon.PRNG.MWC.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTMultiplyWithCarry(ASeed, AParam: UInt64): TCustomPRNG;
 begin

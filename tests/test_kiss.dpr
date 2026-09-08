@@ -6,9 +6,9 @@ program test_kiss;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.kiss in '../src/prng.kiss.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.KISS in '../src/Holon.PRNG.KISS.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTKISS(ASeed, AParam: UInt64): TCustomPRNG;
 begin

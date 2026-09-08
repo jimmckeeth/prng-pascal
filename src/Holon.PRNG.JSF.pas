@@ -1,4 +1,4 @@
-unit prng.jsf;
+unit Holon.PRNG.JSF;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.jsf;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TJSF }

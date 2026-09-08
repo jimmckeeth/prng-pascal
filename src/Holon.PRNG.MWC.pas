@@ -1,4 +1,4 @@
-unit prng.mwc;
+unit Holon.PRNG.MWC;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.mwc;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TMultiplyWithCarry }

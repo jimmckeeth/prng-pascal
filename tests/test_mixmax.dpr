@@ -6,9 +6,9 @@ program test_mixmax;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.mixmax in '../src/prng.mixmax.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.MIXMAX in '../src/Holon.PRNG.MIXMAX.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTMIXMAX(ASeed, AParam: UInt64): TCustomPRNG;
 begin

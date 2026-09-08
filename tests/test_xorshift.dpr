@@ -6,9 +6,9 @@ program test_xorshift;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.xorshift in '../src/prng.xorshift.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.Xorshift in '../src/Holon.PRNG.Xorshift.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTXorshift(ASeed, AParam: UInt64): TCustomPRNG;
 begin

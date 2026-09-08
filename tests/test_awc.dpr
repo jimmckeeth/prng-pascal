@@ -6,9 +6,9 @@ program test_awc;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.awc in '../src/prng.awc.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.AWC in '../src/Holon.PRNG.AWC.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTAddWithCarry(ASeed, AParam: UInt64): TCustomPRNG;
 begin

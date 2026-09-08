@@ -1,4 +1,4 @@
-unit prng.mixmax;
+unit Holon.PRNG.MIXMAX;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.mixmax;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TMIXMAX }

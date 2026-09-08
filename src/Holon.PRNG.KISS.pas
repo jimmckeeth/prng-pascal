@@ -1,4 +1,4 @@
-unit prng.kiss;
+unit Holon.PRNG.KISS;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.kiss;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TKISS }

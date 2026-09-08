@@ -6,9 +6,9 @@ program test_squares;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.squares in '../src/prng.squares.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.Squares in '../src/Holon.PRNG.Squares.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTSquares(ASeed, AParam: UInt64): TCustomPRNG;
 begin

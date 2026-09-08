@@ -6,8 +6,8 @@ program sample_middle_square;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.middle_square in '../src/prng.middle_square.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas';
 
 var
   PRNG: TMiddleSquare;
@@ -46,7 +46,7 @@ begin
   Writeln('Global PRNG Sample (using Middle-square as default)');
   Writeln('-----------------------------------');
   // The host application chooses which generator backs the global functions.
-  // The interface reference is released when prng.core finalizes.
+  // The interface reference is released when Holon.PRNG.Core finalizes.
   SetDefaultPRNG(TMiddleSquare.Create(12345678, 8));
   // Randomize uses high-res timer to set a random seed on the default PRNG
   Randomize;

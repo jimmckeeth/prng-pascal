@@ -6,7 +6,7 @@ program sample_bbs;
 
 uses
   SysUtils,
-  prng.bbs in '../src/prng.bbs.pas';
+  Holon.PRNG.BBS in '../src/Holon.PRNG.BBS.pas';
 
 var
   PRNG: TBlumBlumShub;

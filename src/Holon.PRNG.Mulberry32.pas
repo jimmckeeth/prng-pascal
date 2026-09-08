@@ -1,4 +1,4 @@
-unit prng.mulberry32;
+unit Holon.PRNG.Mulberry32;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.mulberry32;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TMulberry32 }

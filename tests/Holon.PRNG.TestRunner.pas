@@ -1,4 +1,4 @@
-unit prng.testrunner;
+unit Holon.PRNG.TestRunner;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -7,7 +7,7 @@ unit prng.testrunner;
 interface
 
 uses
-  SysUtils, Classes, prng.core;
+  SysUtils, Classes, Holon.PRNG.Core;
 
 type
   // Builds the generator under test from a fixture row's first two columns.

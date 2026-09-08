@@ -6,9 +6,9 @@ program test_lfg;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.lfg in '../src/prng.lfg.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.LFG in '../src/Holon.PRNG.LFG.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTLaggedFibonacci(ASeed, AParam: UInt64): TCustomPRNG;
 begin

@@ -1,4 +1,4 @@
-unit prng.lehmer;
+unit Holon.PRNG.Lehmer;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.lehmer;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TLehmer }

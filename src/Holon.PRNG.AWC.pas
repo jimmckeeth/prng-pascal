@@ -1,4 +1,4 @@
-unit prng.awc;
+unit Holon.PRNG.AWC;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.awc;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TAddWithCarry }

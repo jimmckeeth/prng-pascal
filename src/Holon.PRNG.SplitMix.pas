@@ -1,0 +1,72 @@
+unit Holon.PRNG.SplitMix;
+
+{$IFDEF FPC}
+  {$MODE DELPHI}
+{$ENDIF}
+{$Q-}{$R-}
+
+interface
+
+uses
+  SysUtils, Holon.PRNG.Core;
+
+const
+  // The 64-bit golden ratio, the standard gamma. Any odd value works; a
+  // SplittableRandom gives each split stream its own.
+  DefaultSplitMixGamma = UInt64($9E3779B97F4A7C15);
+
+type
+  { TSplitMix64 }
+  // SplitMix64 (Steele, Lea and Flood). The state is a plain Weyl sequence --
+  // add a fixed odd gamma -- and all the quality comes from the output mixer,
+  // Stafford's variant 13 of the MurmurHash3 finaliser. Because nothing feeds
+  // back, the period is exactly 2^64 for every seed and the generator can be
+  // jumped to any position by adding a multiple of gamma.
+  //
+  // The same mixer seeds the wide generators elsewhere in this library, where
+  // it appears as SplitMix64 in Holon.PRNG.Core.
+  TSplitMix64 = class(TCustomPRNG)
+  private
+    FState: UInt64;
+    FGamma: UInt64;
+  protected
+    procedure SetSeed(ASeed: UInt64); override;
+  public
+    constructor Create(ASeed: UInt64; AGamma: UInt64 = DefaultSplitMixGamma);
+    function Next: UInt32; override;
+    function Next64: UInt64;
+    property State: UInt64 read FState;
+    property Gamma: UInt64 read FGamma;
+  end;
+
+implementation
+
+constructor TSplitMix64.Create(ASeed: UInt64; AGamma: UInt64);
+begin
+  inherited Create;
+  FGamma := AGamma or 1; // an even gamma would not visit every state
+  SetSeed(ASeed);
+end;
+
+procedure TSplitMix64.SetSeed(ASeed: UInt64);
+begin
+  FState := ASeed;
+end;
+
+function TSplitMix64.Next64: UInt64;
+var
+  Z: UInt64;
+begin
+  FState := FState + FGamma;
+  Z := FState;
+  Z := (Z xor (Z shr 30)) * UInt64($BF58476D1CE4E5B9);
+  Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);
+  Result := Z xor (Z shr 31);
+end;
+
+function TSplitMix64.Next: UInt32;
+begin
+  Result := UInt32(Next64 shr 32);
+end;
+
+end.

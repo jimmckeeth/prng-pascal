@@ -6,9 +6,9 @@ program test_xoroshiro128plus;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.xoroshiro128plus in '../src/prng.xoroshiro128plus.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.Xoroshiro128Plus in '../src/Holon.PRNG.Xoroshiro128Plus.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTXoroshiro128Plus(ASeed, AParam: UInt64): TCustomPRNG;
 begin

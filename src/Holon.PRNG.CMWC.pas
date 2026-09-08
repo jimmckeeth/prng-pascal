@@ -1,4 +1,4 @@
-unit prng.cmwc;
+unit Holon.PRNG.CMWC;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.cmwc;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TComplementaryMWC }

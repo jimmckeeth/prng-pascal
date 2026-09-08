@@ -9,27 +9,32 @@ program sample_all;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.middle_square in '../src/prng.middle_square.pas',
-  prng.bbs in '../src/prng.bbs.pas',
-  prng.lehmer in '../src/prng.lehmer.pas',
-  prng.lcg in '../src/prng.lcg.pas',
-  prng.lfg in '../src/prng.lfg.pas',
-  prng.lfsr in '../src/prng.lfsr.pas',
-  prng.acorn in '../src/prng.acorn.pas',
-  prng.mixmax in '../src/prng.mixmax.pas',
-  prng.awc in '../src/prng.awc.pas',
-  prng.swb in '../src/prng.swb.pas',
-  prng.kiss in '../src/prng.kiss.pas',
-  prng.mwc in '../src/prng.mwc.pas',
-  prng.mt19937 in '../src/prng.mt19937.pas',
-  prng.cmwc in '../src/prng.cmwc.pas',
-  prng.xorshift in '../src/prng.xorshift.pas',
-  prng.jsf in '../src/prng.jsf.pas',
-  prng.mulberry32 in '../src/prng.mulberry32.pas',
-  prng.xorshiftr_plus in '../src/prng.xorshiftr_plus.pas',
-  prng.xoroshiro128plus in '../src/prng.xoroshiro128plus.pas',
-  prng.squares in '../src/prng.squares.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas',
+  Holon.PRNG.BBS in '../src/Holon.PRNG.BBS.pas',
+  Holon.PRNG.Lehmer in '../src/Holon.PRNG.Lehmer.pas',
+  Holon.PRNG.LCG in '../src/Holon.PRNG.LCG.pas',
+  Holon.PRNG.LFG in '../src/Holon.PRNG.LFG.pas',
+  Holon.PRNG.LFSR in '../src/Holon.PRNG.LFSR.pas',
+  Holon.PRNG.ACORN in '../src/Holon.PRNG.ACORN.pas',
+  Holon.PRNG.MIXMAX in '../src/Holon.PRNG.MIXMAX.pas',
+  Holon.PRNG.AWC in '../src/Holon.PRNG.AWC.pas',
+  Holon.PRNG.SWB in '../src/Holon.PRNG.SWB.pas',
+  Holon.PRNG.KISS in '../src/Holon.PRNG.KISS.pas',
+  Holon.PRNG.MWC in '../src/Holon.PRNG.MWC.pas',
+  Holon.PRNG.MT19937 in '../src/Holon.PRNG.MT19937.pas',
+  Holon.PRNG.CMWC in '../src/Holon.PRNG.CMWC.pas',
+  Holon.PRNG.Xorshift in '../src/Holon.PRNG.Xorshift.pas',
+  Holon.PRNG.JSF in '../src/Holon.PRNG.JSF.pas',
+  Holon.PRNG.Mulberry32 in '../src/Holon.PRNG.Mulberry32.pas',
+  Holon.PRNG.XorshiftRPlus in '../src/Holon.PRNG.XorshiftRPlus.pas',
+  Holon.PRNG.Xoroshiro128Plus in '../src/Holon.PRNG.Xoroshiro128Plus.pas',
+  Holon.PRNG.Squares in '../src/Holon.PRNG.Squares.pas',
+  Holon.PRNG.SplitMix in '../src/Holon.PRNG.SplitMix.pas',
+  Holon.PRNG.MSWS in '../src/Holon.PRNG.MSWS.pas',
+  Holon.PRNG.RCB in '../src/Holon.PRNG.RCB.pas',
+  Holon.PRNG.LXM in '../src/Holon.PRNG.LXM.pas',
+  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas';
 
 const
   Seed = 12345;
@@ -74,15 +79,21 @@ begin
   Show(1998, 'Mersenne Twister',  TMersenneTwister.Create(Seed));
   Show(2003, 'Xorshift',          TXorshift.Create(Seed));
   Show(2007, 'JSF',               TJSF.Create(Seed));
+  Show(2014, 'SplitMix',          TSplitMix64.Create(Seed));
+  Show(2016, 'RCB',               TRandomCycleBit.Create(Seed));
   Show(2017, 'Mulberry32',        TMulberry32.Create(Seed));
+  Show(2017, 'Middle-Sq Weyl',    TMiddleSquareWeyl.Create(Seed));
   Show(2018, 'xorshiftr+',        TXorshiftRPlus.Create(Seed));
   Show(2018, 'Xoroshiro128+',     TXoroshiro128Plus.Create(Seed));
   Show(2020, 'Squares',           TSquares.Create(Seed));
+  Show(2021, 'LXM',               TLXM.Create(Seed));
+  Show(2023, 'Collatz-Weyl',      TCollatzWeyl.Create(Seed));
 
   Writeln(StringOfChar('-', 88));
   Writeln;
   Writeln('Middle-square and Lehmer span less than 32 bits by construction');
   Writeln('(10^digits and 2^31-1), so their values look small next to the rest.');
+  Writeln('The LCG line is one of 22 presets -- see Holon.PRNG.LCG for the rest.');
   Writeln;
 
   // The global functions run on whichever generator the application installs.

@@ -1,4 +1,4 @@
-unit prng.swb;
+unit Holon.PRNG.SWB;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -8,7 +8,7 @@ unit prng.swb;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TSubtractWithBorrow }

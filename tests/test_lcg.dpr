@@ -6,9 +6,9 @@ program test_lcg;
 
 uses
   SysUtils,
-  prng.core in '../src/prng.core.pas',
-  prng.lcg in '../src/prng.lcg.pas',
-  prng.testrunner in 'prng.testrunner.pas';
+  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG.LCG in '../src/Holon.PRNG.LCG.pas',
+  Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
 function MakeTLinearCongruential(ASeed, AParam: UInt64): TCustomPRNG;
 begin

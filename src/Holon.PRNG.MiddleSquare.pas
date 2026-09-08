@@ -1,4 +1,4 @@
-unit prng.middle_square;
+unit Holon.PRNG.MiddleSquare;
 
 {$IFDEF FPC}
   {$MODE DELPHI}
@@ -7,7 +7,7 @@ unit prng.middle_square;
 interface
 
 uses
-  SysUtils, prng.core;
+  SysUtils, Holon.PRNG.Core;
 
 type
   { TMiddleSquare }
