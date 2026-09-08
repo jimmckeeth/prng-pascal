@@ -23,6 +23,7 @@ A collection of **P**seudoRandom **N**umber Generators (PRNG) in Object Pascal f
 | ✅    | [Xorshift](https://en.wikipedia.org/wiki/Xorshift)           | 2003 | G. Marsaglia                                                 |
 | ✅    | [A small noncryptographic PRNG (JSF)](https://burtleburtle.net/bob/rand/smallprng.html) | 2007 | Bob Jenkins                                                  |
 | ✅    | [SplitMix](http://gee.cs.oswego.edu/dl/papers/oopsla14.pdf) | 2014 | G. L. Steele, D. Lea and C. H. Flood |
+| ✅    | [PCG32](https://www.pcg-random.org/) | 2014 | M. E. O'Neill |
 | ✅    | [Random Cycle Bit Generator (RCB)](https://github.com/ceorron/cycle-bit-random-number-generator) | 2016 | R. Cookman |
 | ✅    | [Mulberry32](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c) | 2017 | Tommy Ettinger                                               |
 | ✅    | [Middle-Square Weyl Sequence](https://arxiv.org/abs/1704.00358) | 2017 | B. Widynski |
@@ -93,6 +94,7 @@ middle-square method produces values below `10^digits`, and Lehmer below
 | Xorshift | `Holon.PRNG.Xorshift` | `TXorshift` |
 | JSF | `Holon.PRNG.JSF` | `TJSF` |
 | SplitMix | `Holon.PRNG.SplitMix` | `TSplitMix64` |
+| PCG32 | `Holon.PRNG.PCG` | `TPCG32` |
 | Random Cycle Bit | `Holon.PRNG.RCB` | `TRandomCycleBit` |
 | Mulberry32 | `Holon.PRNG.Mulberry32` | `TMulberry32` |
 | Middle-Square Weyl | `Holon.PRNG.MSWS` | `TMiddleSquareWeyl` |
@@ -171,7 +173,6 @@ variants are C++'s `minstd_rand0` and `minstd_rand`.
 | SFC | 2010 | Small Fast Chaotic; a close cousin of JSF, already present. |
 | ARS / Threefry / Philox | 2011 | Counter-based, derived from AES and Threefish. Philox is a natural companion to Squares. |
 | WELLDOC | 2013 | Based on infinite words. |
-| PCG | 2014 | An LCG plus an output permutation. |
 | MELG-64 | 2018 | 64-bit maximally equidistributed, Mersenne-prime period. |
 
 Cryptographic constructions (ChaCha, AES-CTR, ISAAC, Blum–Micali,

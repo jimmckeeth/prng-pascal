@@ -1,0 +1,84 @@
+unit Holon.PRNG.PCG;
+
+{$IFDEF FPC}
+  {$MODE DELPHI}
+{$ENDIF}
+{$Q-}{$R-}
+
+interface
+
+uses
+  SysUtils, Holon.PRNG.Core;
+
+type
+  { TPCG32 }
+  // PCG's default variant -- pcg_setseq_64_xsh_rr_32 (O'Neill, 2014): a 64-bit
+  // LCG advances the state, and each output permutes the *previous* state with
+  // an xorshift followed by a variable rotation (XSH-RR), which is what buys
+  // PCG its statistical quality over a plain LCG. AParam selects the stream:
+  // two generators with different AParam values, seeded identically otherwise,
+  // never produce the same sequence. Ported directly from pcg-pascal's
+  // PCG_SetSeq64_Step / PCG_SetSeq64_SRandom / PCG_SetSeq64_XSH_RR_32_Random,
+  // which that project verified byte-exact against O'Neill's reference C.
+  TPCG32 = class(TCustomPRNG)
+  private
+    FState, FIncrement, FStream: UInt64;
+    procedure Step;
+  protected
+    procedure SetSeed(ASeed: UInt64); override;
+  public
+    constructor Create(ASeed: UInt64; AParam: UInt64 = 0);
+    function Next: UInt32; override;
+    property State: UInt64 read FState;
+    property Increment: UInt64 read FIncrement;
+  end;
+
+implementation
+
+const
+  PCG_MULTIPLIER_64 = UInt64($5851F42D4C957F2D);
+
+constructor TPCG32.Create(ASeed: UInt64; AParam: UInt64);
+begin
+  inherited Create;
+  FStream := AParam;
+  SetSeed(ASeed);
+end;
+
+procedure TPCG32.Step;
+begin
+  FState := UInt64(FState * PCG_MULTIPLIER_64 + FIncrement);
+end;
+
+procedure TPCG32.SetSeed(ASeed: UInt64);
+begin
+  // The increment must be odd -- forcing the stream selector's low bit on is
+  // what guarantees that, for any AParam. FStream (not ASeed) is what carries
+  // the chosen stream across a later Randomize, which reseeds with a fresh
+  // ASeed but must not silently switch streams.
+  FIncrement := (FStream shl 1) or 1;
+  FState := 0;
+  Step;
+  FState := UInt64(FState + ASeed);
+  Step;
+end;
+
+function TPCG32.Next: UInt32;
+var
+  OldState: UInt64;
+  Rot: UInt32;
+  Shifted: UInt32;
+begin
+  OldState := FState;
+  Step;
+  // XSH: fold the top 32 bits down over the middle via xorshift, RR: rotate
+  // by the top 5 bits of the (pre-step) state. Rot can legitimately be 0, so
+  // the rotation is spelled out with the same (32 - Rot) and 31 masking PCG's
+  // own PCG_RotR32 uses, rather than reusing Holon.PRNG.Core's RotL32, which
+  // is undefined for a 0 shift.
+  Rot := UInt32(OldState shr 59);
+  Shifted := UInt32(((OldState shr 18) xor OldState) shr 27);
+  Result := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));
+end;
+
+end.

@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A collection of PseudoRandom Number Generators in Object Pascal, written to compile under **both Free Pascal and Delphi** from the same sources. `README.md` holds the master table of all 25 generators ordered by year, maps each to its unit and class, documents the 22 LCG presets, and lists what is still missing. `GENERATORS.md` describes each algorithm and how it was validated — read it before touching a generator.
+A collection of PseudoRandom Number Generators in Object Pascal, written to compile under **both Free Pascal and Delphi** from the same sources. `README.md` holds the master table of all 26 generators ordered by year, maps each to its unit and class, documents the 22 LCG presets, and lists what is still missing. `GENERATORS.md` describes each algorithm and how it was validated — read it before touching a generator.
 
 **Reference material lives in `/home/jim/git/randomness/docs/`** (outside this repo): the source papers, a `wikipedia/` folder of algorithm pages, `LCG consts.csv` (the preset table), and `mixmax_release_200beta/`, which is Savvidy's actual C release. Check there before implementing from memory — it settled two generators that were wrong.
 
-When a spec is not local, fetch it rather than reconstructing from memory. A JDK is installed, so `RandomGeneratorFactory` generates authoritative LXM vectors directly; `gh api` locates OpenJDK sources; and a reference C implementation can usually be compiled and diffed. That is how LXM, RCB and MIXMAX are pinned.
+When a spec is not local, fetch it rather than reconstructing from memory. A JDK is installed, so `RandomGeneratorFactory` generates authoritative LXM vectors directly; `gh api` locates OpenJDK sources; and a reference C implementation can usually be compiled and diffed. That is how LXM, RCB and MIXMAX are pinned. PCG32's fixture was generated the same way but from a sibling repo instead of a fresh compile: `/home/jim/git/pcg-pascal` is a separate, standalone, spec-exact port of the full PCG family, already verified byte-exact against O'Neill's reference C/C++ — its own `TPCG32` is what this repo's `tests/data/pcg32.csv` was generated from. That sibling repo stays untouched by this one; there is no build dependency between them.
 
 ## Build & test (Free Pascal — the toolchain installed here)
 

@@ -31,6 +31,7 @@ uses
   Holon.PRNG.Xoroshiro128Plus in '../src/Holon.PRNG.Xoroshiro128Plus.pas',
   Holon.PRNG.Squares in '../src/Holon.PRNG.Squares.pas',
   Holon.PRNG.SplitMix in '../src/Holon.PRNG.SplitMix.pas',
+  Holon.PRNG.PCG in '../src/Holon.PRNG.PCG.pas',
   Holon.PRNG.MSWS in '../src/Holon.PRNG.MSWS.pas',
   Holon.PRNG.RCB in '../src/Holon.PRNG.RCB.pas',
   Holon.PRNG.LXM in '../src/Holon.PRNG.LXM.pas',
@@ -80,6 +81,7 @@ begin
   Show(2003, 'Xorshift',          TXorshift.Create(Seed));
   Show(2007, 'JSF',               TJSF.Create(Seed));
   Show(2014, 'SplitMix',          TSplitMix64.Create(Seed));
+  Show(2014, 'PCG32',             TPCG32.Create(Seed));
   Show(2016, 'RCB',               TRandomCycleBit.Create(Seed));
   Show(2017, 'Mulberry32',        TMulberry32.Create(Seed));
   Show(2017, 'Middle-Sq Weyl',    TMiddleSquareWeyl.Create(Seed));
