@@ -4,6 +4,12 @@ A collection of **P**seudoRandom **N**umber Generators (PRNG) in Object Pascal f
 
 [**GENERATORS.md**](GENERATORS.md) describes each algorithm and exactly how it was validated.
 
+This repository also has a separate family of **low-discrepancy sequences**
+(deterministic, index-driven, designed for even coverage rather than
+statistical randomness — the opposite goal of a PRNG) under `Holon.LowDiscSeq.*`.
+See [**LOWDISCSEQ.md**](LOWDISCSEQ.md) for van der Corput and Halton; they
+aren't in the table below since they aren't pseudorandom generators.
+
 | ✅    | Generator                                                    | Date | First proponents                                             |
 | ---- | ------------------------------------------------------------ | ---- | ------------------------------------------------------------ |
 | ✅    | [Middle-square method](https://en.wikipedia.org/wiki/Middle-square_method) | 1946 | [J. von Neumann](https://en.wikipedia.org/wiki/John_von_Neumann) |
