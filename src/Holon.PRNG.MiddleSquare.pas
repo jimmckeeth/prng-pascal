@@ -1,13 +1,11 @@
 unit Holon.PRNG.MiddleSquare;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 type
   { TMiddleSquare }
@@ -36,17 +34,17 @@ var
 begin
   if (ADigits mod 2 <> 0) or (ADigits <= 0) or (ADigits > 8) then
     raise Exception.Create('Digits must be an even number between 2 and 8');
-    
+
   FDigits := ADigits;
   FDivisor := 1;
   FModulo := 1;
-  
+
   for i := 1 to ADigits div 2 do
     FDivisor := FDivisor * 10;
-    
+
   for i := 1 to ADigits do
     FModulo := FModulo * 10;
-    
+
   SetSeed(ASeed);
 end;
 

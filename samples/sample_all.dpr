@@ -1,15 +1,13 @@
 program sample_all;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 // Runs every generator in the library side by side from the same seed, so the
 // output of each can be eyeballed against the others.
 
 uses
   SysUtils,
-  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas',
   Holon.PRNG.BBS in '../src/Holon.PRNG.BBS.pas',
   Holon.PRNG.Lehmer in '../src/Holon.PRNG.Lehmer.pas',

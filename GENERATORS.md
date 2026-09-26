@@ -2,34 +2,34 @@
 
 Many of these are known to be weak and are only included for historical interest. 
 
-| Generator            | Unit                    | Period           | Validation                        |
-| -------------------- | ----------------------- | ---------------- | --------------------------------- |
-| Middle-square        | `Holon.PRNG.MiddleSquare`    | degenerates      | hand-computed vectors, spec       |
-| Lehmer               | `Holon.PRNG.Lehmer`           | 2³¹−2            | **published vectors**             |
-| LCG                  | `Holon.PRNG.LCG`              | m                | **published vectors**             |
-| Lagged Fibonacci     | `Holon.PRNG.LFG`              | ≈2⁸⁵             | second implementation             |
-| LFSR                 | `Holon.PRNG.LFSR`             | 2³²−1            | second implementation             |
-| Blum Blum Shub       | `Holon.PRNG.BBS`              | divides λ(λ(M))  | hand-computed vectors             |
-| ACORN                | `Holon.PRNG.ACORN`            | grows with order | **published reference code**      |
-| MIXMAX               | `Holon.PRNG.MIXMAX`           | ≈10²⁹⁴           | **reference implementation, run** |
-| Add-with-carry       | `Holon.PRNG.AWC`              | lag-based        | second implementation             |
-| Subtract-with-borrow | `Holon.PRNG.SWB`              | lag-based        | second implementation             |
-| KISS                 | `Holon.PRNG.KISS`             | ≈2¹²³            | second implementation             |
-| Multiply-with-carry  | `Holon.PRNG.MWC`              | ≈2⁶²             | second implementation             |
-| CMWC                 | `Holon.PRNG.CMWC`             | ≈2¹³¹⁰⁸⁶         | second implementation             |
-| Mersenne Twister     | `Holon.PRNG.MT19937`          | 2¹⁹⁹³⁷−1         | **published vectors**             |
-| Xorshift             | `Holon.PRNG.Xorshift`         | 2ⁿ−1             | second implementation             |
-| JSF                  | `Holon.PRNG.JSF`              | no proven bound  | second implementation             |
-| SplitMix             | `Holon.PRNG.SplitMix`         | 2⁶⁴ exactly      | **published vectors**             |
-| PCG32                | `Holon.PRNG.PCG`              | 2⁶⁴ exactly      | **reference implementation, run** |
-| Random Cycle Bit     | `Holon.PRNG.RCB`              | ≥28N claimed     | **reference implementation, run** |
-| Mulberry32           | `Holon.PRNG.Mulberry32`       | 2³² exactly      | second implementation             |
-| Middle-Square Weyl   | `Holon.PRNG.MSWS`             | 2⁶⁴ exactly      | **published vectors**             |
-| xorshiftR+           | `Holon.PRNG.XorshiftRPlus`   | ≈2¹²⁸            | **algorithm pinned to the paper** |
-| Xoroshiro128+        | `Holon.PRNG.Xoroshiro128Plus` | 2¹²⁸−1           | second implementation             |
-| Squares              | `Holon.PRNG.Squares`          | 2⁶⁴ (counter)    | second implementation             |
-| LXM                  | `Holon.PRNG.LXM`              | 2⁶⁴(2¹²⁸−1)      | **matches OpenJDK exactly**       |
-| Collatz-Weyl         | `Holon.PRNG.CWG`              | ≥2⁶⁴, ~2⁹⁶ used  | algorithm pinned to the paper     |
+| Date        | Generator            | Unit                    | Period           | Validation                        | First proponents        |
+| :------------------: | ----------------------- | ----------------------- | :---------------------: | ----------------------- | ----------------------- |
+| 1946 | [Middle-square](#middle-square-method) | `Holon.PRNG.MiddleSquare`    | degenerates      | hand-computed vectors, spec       | [J. von Neumann](https://en.wikipedia.org/wiki/John_von_Neumann) |
+| 1951 | [Lehmer](#Lehmer--Park–Miller) | `Holon.PRNG.Lehmer`           | 2³¹−2            | **published vectors**             | [D. H. Lehmer](https://en.wikipedia.org/wiki/D._H._Lehmer) |
+| 1958 | [LCG](#Linear-congruential-generator-LCG) | `Holon.PRNG.LCG`              | m                | **published vectors**             | W. E. Thomson; A. Rotenberg |
+| 1958 | [Lagged Fibonacci](#lagged-fibonacci) | `Holon.PRNG.LFG`              | ≈2⁸⁵             | second implementation             | G. J. Mitchell and D. P. Moore |
+| 1965 | [LFSR](#linear-feedback-shift-register) | `Holon.PRNG.LFSR`             | 2³²−1            | second implementation             | R. C. Tausworthe |
+| 1986 | [Blum Blum Shub](#blum-blum-shub) 🔒 | `Holon.PRNG.BBS`              | divides λ(λ(M))  | hand-computed vectors             | M. Blum, L. Blum and M. Shub |
+| 1989  | [ACORN](#acorn)      | `Holon.PRNG.ACORN`            | grows with order | **published reference code**      | R. S. Wikramaratna |
+| 1991 | [MIXMAX](#mixmax)    | `Holon.PRNG.MIXMAX`           | ≈10²⁹⁴           | **reference implementation, run** | G. K. Savvidy and N. G. Ter-Arutyunyan-Savvidy |
+| 1991 | [Add-with-carry](#add-with-carry-awc--subtract-with-borrow-swb) | `Holon.PRNG.AWC`              | lag-based        | second implementation             | G. Marsaglia and A. Zaman |
+| 1991 | [Subtract-with-borrow](#add-with-carry-awc--subtract-with-borrow-swb) | `Holon.PRNG.SWB`              | lag-based        | second implementation             | G. Marsaglia and A. Zaman |
+| 1993    | [KISS](#kiss)        | `Holon.PRNG.KISS`             | ≈2¹²³            | second implementation             | G. Marsaglia |
+| 1994 | [Multiply-with-carry](#multiply-with-carry-1994-and-cmwc-1997) | `Holon.PRNG.MWC`              | ≈2⁶²             | second implementation             | G. Marsaglia; C. Koç |
+| 1998 | [CMWC](#multiply-with-carry-1994-and-cmwc-1997) | `Holon.PRNG.CMWC`             | ≈2¹³¹⁰⁸⁶         | second implementation             | M. Matsumoto and T. Nishimura |
+| 1997 | [Mersenne Twister](#mersenne-twister) | `Holon.PRNG.MT19937`          | 2¹⁹⁹³⁷−1         | **published vectors**             | R. Couture and P. L’Ecuyer |
+| 2003 | [Xorshift](#xorshift) | `Holon.PRNG.Xorshift`         | 2ⁿ−1             | second implementation             | G. Marsaglia |
+| 2007 | [JSF](#jsf--a-small-noncryptographic-prng) | `Holon.PRNG.JSF`              | no proven bound  | second implementation             | Bob Jenkins  |
+| 2014 | [SplitMix](#splitmix-2014-steele-lea-and-flood) | `Holon.PRNG.SplitMix`         | 2⁶⁴ exactly      | **published vectors**             | G. L. Steele, D. Lea and C. H. Flood |
+| 2014 | [PCG32](#pcg-2014-oneill) | `Holon.PRNG.PCG`              | 2⁶⁴ exactly      | **reference implementation, run** | M. E. O'Neill |
+| 2016 | [Random Cycle Bit](#random-cycle-bit-generator-2016-cookman) | `Holon.PRNG.RCB`              | ≥28N claimed     | **reference implementation, run** | R. Cookman |
+| 2017 | [Mulberry32](#mulberry32) | `Holon.PRNG.Mulberry32`       | 2³² exactly      | second implementation             | Tommy Ettinger |
+| 2017 | [Middle-Square Weyl](#middle-square-weyl-sequence-2017-widynski) | `Holon.PRNG.MSWS`             | 2⁶⁴ exactly      | **published vectors**             | B. Widynski  |
+| 2018 | [xorshiftR+](#xorshiftr) | `Holon.PRNG.XorshiftRPlus`   | ≈2¹²⁸            | **algorithm pinned to the paper** | U. C. Çabuk, Ö. Aydın, and G. Dalkılıç |
+| 2018 | [Xoroshiro128+](#xoroshiro128) | `Holon.PRNG.Xoroshiro128Plus` | 2¹²⁸−1           | second implementation             | D. Blackman, S. Vigna |
+| 2020 | [Squares](#squares)  | `Holon.PRNG.Squares`          | 2⁶⁴ (counter)    | second implementation             | B. Widynski  |
+| 2021 | [LXM](#lxm-2021-steele-and-vigna) | `Holon.PRNG.LXM`              | 2⁶⁴(2¹²⁸−1)      | **matches OpenJDK exactly**       | G. L. Steele and S. Vigna |
+| 2023 | [Collatz-Weyl](#collatz-weyl-generator-2023-działa) | `Holon.PRNG.CWG`              | ≥2⁶⁴, ~2⁹⁶ used  | algorithm pinned to the paper     | T. R. Działa |
 
 All twenty-six pass the statistical checks, with the range caveats noted below.
 
@@ -74,9 +74,9 @@ to fail serious testing — that is why they are in the table.
 Overview for each algorithm: what it does, what its parameters mean, where it is weak,
 date it was introduced, first proponents, and exactly how each one was checked. 
 
-## [Middle-square method](https://en.wikipedia.org/wiki/Middle-square_method) 
+## Middle-square method
 
-(1946, [von Neumann](https://en.wikipedia.org/wiki/John_von_Neumann))
+(1946, [von Neumann](https://en.wikipedia.org/wiki/John_von_Neumann) | [wiki](https://en.wikipedia.org/wiki/Middle-square_method) | [rosetta](https://rosettacode.org/wiki/Pseudo-random_numbers/Middle-square_method) | [pcg-random](https://www.pcg-random.org/posts/too-big-to-fail.html))
 
 `TMiddleSquare(ASeed, ADigits)`. Square the state, take the middle digits. With
 `ADigits = 4`: 1234 → 1522756 → 5227.
@@ -95,9 +95,9 @@ whose seed exceeds the digit domain. That row is a regression test: `SetSeed`
 originally did not reduce the seed, so `Randomize` left an 8-digit generator
 holding a full 64-bit value and the first squaring silently overflowed.
 
-## [Lehmer / Park–Miller](https://en.wikipedia.org/wiki/Lehmer_random_number_generator) 
+## Lehmer / Park–Miller
 
-(1951 [D. H. Lehmer](https://en.wikipedia.org/wiki/D._H._Lehmer), Park–Miller) 
+(1951 [D. H. Lehmer](https://en.wikipedia.org/wiki/D._H._Lehmer), Park–Miller | [wiki](https://en.wikipedia.org/wiki/Lehmer_random_number_generator) ) 
 
 `TLehmer(ASeed, AVariant)`. `x := a·x mod (2³¹−1)`. Variant 0 is MINSTD
 (a = 16807), variant 1 the revised constant (a = 48271); C++ exposes these as
@@ -110,14 +110,15 @@ it.
 282475249, 1622650073, 984943658, 1144108930 — the sequence quoted throughout
 the Park–Miller literature. Both multipliers are fixture rows.
 
-## [Linear congruential generator (LCG)](https://en.wikipedia.org/wiki/Linear_congruential_generator)
+## Linear congruential generator (LCG)
+
+(1958 W. E. Thomson, A. Rotenberg | [wiki)](https://en.wikipedia.org/wiki/Linear_congruential_generator))
 
 `TLinearCongruential(ASeed, APreset)` or the full
 `(ASeed, AA, AC, AModulus, AShift, AOutBits)`. `x := (a·x + c) mod m` — the most
 studied generator there is, and the one most often shipped.
 
-**22 published parameter sets** are built in, listed in the README with their
-sources: everything from the ZX Spectrum through glibc, Turbo Pascal, MSVC,
+**[22 published parameter sets](#LCG-presets)** are built in: everything from the ZX Spectrum through glibc, Turbo Pascal, MSVC,
 Java, Musl and Knuth's MMIX, plus RANDU. `AModulus = 0` denotes 2⁶⁴, the one
 modulus that will not fit in a `UInt64`.
 
@@ -146,9 +147,59 @@ rows: MSVC `rand()` after `srand(1)` giving 41, 18467, 6334, 26500, 19169;
 RANDU's 65539, 393225, 1769499, 7077969, 26542323; the ANSI C and glibc pair;
 ranqd1; and both MINSTD multipliers via the CarbonLib and `minstd_rand` presets.
 
-## [Lagged Fibonacci](https://en.wikipedia.org/wiki/Lagged_Fibonacci_generator) 
+### LCG presets
 
-(1958,  G. J. Mitchell and D. P. Moore)
+`TLinearCongruential` carries 22 published parameter sets, selected by index or
+by the `LCG_*` constants in `Holon.PRNG.LCG`:
+
+| #    | Constant             | Source                      | m      | a                   | c                   |
+| ---- | -------------------- | --------------------------- | ------ | ------------------- | ------------------- |
+| 0    | `LCG_ZX_SPECTRUM`    | ZX81 / ZX Spectrum          | 2¹⁶+1  | 75                  | 0                   |
+| 1    | `LCG_RANQD1`         | ranqd1 (Numerical Recipes)  | 2³²    | 1664525             | 1013904223          |
+| 2    | `LCG_BORLAND_C`      | Borland C/C++               | 2³¹    | 22695477            | 1                   |
+| 3    | `LCG_GLIBC`          | glibc / GCC                 | 2³¹    | 1103515245          | 12345               |
+| 4    | `LCG_ANSI_C`         | ANSI C                      | 2³¹    | 1103515245          | 12345               |
+| 5    | `LCG_BORLAND_DELPHI` | Borland Delphi              | 2³²    | 134775813           | 1                   |
+| 6    | `LCG_TURBO_PASCAL`   | Turbo Pascal 4.0            | 2³²    | 134775813           | 1                   |
+| 7    | `LCG_MSVC`           | Microsoft Visual / Quick C  | 2³¹    | 214013              | 2531011             |
+| 8    | `LCG_MS_VB6`         | Microsoft VB6 and earlier   | 2²⁴    | 1140671485          | 12820163            |
+| 9    | `LCG_RTL_UNIFORM`    | `RtlUniform`, Native API    | 2³¹−1  | −18                 | −60                 |
+| 10   | `LCG_CARBONLIB`      | Apple CarbonLib             | 2³¹−1  | 16807               | 0                   |
+| 11   | `LCG_MINSTD_RAND`    | C++11 `minstd_rand`         | 2³¹−1  | 48271               | 0                   |
+| 12   | `LCG_MMIX`           | `rsixfour.c` (Knuth's MMIX) | 2⁶⁴    | 6364136223846793005 | 9754186451795953191 |
+| 13   | `LCG_NEWLIB`         | Newlib                      | 2⁶³    | 6364136223846793005 | 1                   |
+| 14   | `LCG_MUSL`           | Musl                        | 2⁶⁴    | 6364136223846793005 | 1                   |
+| 15   | `LCG_VMS`            | VMS `MTH$RANDOM`            | 2³²    | 69069               | 1                   |
+| 16   | `LCG_JAVA`           | `java.util.Random`          | 2⁴⁸    | 25214903917         | 11                  |
+| 17   | `LCG_POSIX`          | POSIX                       | 2⁴⁸    | 25214903917         | 11                  |
+| 18   | `LCG_RANDOM0`        | random0                     | 134456 | 8121                | 28411               |
+| 19   | `LCG_CC65_ORIGINAL`  | cc65 `rand` (original)      | 2³²    | 16843009            | 826366247           |
+| 20   | `LCG_CC65`           | cc65 `rand`                 | 2³²    | 16843009            | 3014898611          |
+| 21   | `LCG_RANDU`          | RANDU                       | 2³¹    | 65539               | 0                   |
+
+Some entries are deliberate duplicates under different names (ANSI C and glibc;
+Turbo Pascal and Borland Delphi; POSIX and Java) because the sources cite them
+separately. Presets 9–11 and 0 have `c = 0` or a prime modulus, making them
+multiplicative rather than mixed generators.
+
+Where a library's published `rand()` also discards low bits, that transform is
+part of the preset — the low bits of a power-of-two-modulus LCG have very short
+periods, the lowest merely alternating. MSVC and Borland C return 15 bits from
+bit 16, Musl 31 bits from bit 33, Newlib 31 bits from bit 32, and Java the top 32
+of its 48-bit state. **The Java preset is the bare recurrence**: `java.util.Random`
+additionally scrambles the seed on construction, so it will not reproduce that
+class's output. Arbitrary parameters can be supplied directly:
+
+```pascal
+PRNG := TLinearCongruential.Create(Seed, 1103515245, 12345, 1 shl 31);
+```
+
+RANDU is included because it is famously broken — its triples fall on 15 planes —
+and it is useful to have something that *should* fail a spectral test.
+
+## Lagged Fibonacci 
+
+(1958,  G. J. Mitchell and D. P. Moore | [wiki](https://en.wikipedia.org/wiki/Lagged_Fibonacci_generator))
 
 `TLaggedFibonacci(ASeed, AVariant)`. `x[n] := (x[n−j] + x[n−k]) mod 2³²`, updated
 in place over a ring of the k most recent words. Variant 0 uses (k, j) = (55, 24),
@@ -159,9 +210,9 @@ tests that look at three-term relations, since it is defined by one.
 
 *Validation:* second implementation, statistical checks.
 
-## [Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register) 
+## Linear-feedback shift register
 
-(1965, R. C. Tausworthe)
+(1965, R. C. Tausworthe | [wiki](https://en.wikipedia.org/wiki/Linear-feedback_shift_register))
 
 `TLFSR(ASeed, APoly)`, a `TBitPRNG`. Galois form, shifting right: the bit shifted
 out is the output, and when it is set the polynomial is XORed back in. The
@@ -171,9 +222,9 @@ avoids it.
 
 *Validation:* second implementation, statistical checks.
 
-## [Blum Blum Shub](https://en.wikipedia.org/wiki/Blum_Blum_Shub) 
+## Blum Blum Shub
 
-(1986, M. Blum, L. Blum and M. Shub)
+(1986, M. Blum, L. Blum and M. Shub | [wiki](https://en.wikipedia.org/wiki/Blum_Blum_Shub))
 
 `TBlumBlumShub(ASeed, AM)` or `(ASeed, P, Q)`, a `TBitPRNG`. `x := x² mod M`,
 emitting the parity. Cryptographically secure on the assumption that
@@ -193,9 +244,9 @@ intermediates would overflow.
 two degenerate-seed cases. The two `MulMod` paths were also checked against each
 other over 1.2M squarings spanning the 32-bit boundary.
 
-## [ACORN](https://en.wikipedia.org/wiki/ACORN_PRNG) 
+## ACORN
 
-(1989, R. S. Wikramaratna)
+(1989, R. S. Wikramaratna | [wiki](https://en.wikipedia.org/wiki/ACORN_PRNG))
 
 `TACORN(ASeed, AOrder)`. A ladder of k+1 values, each level accumulating the one
 below it, all mod 2⁶⁰:
@@ -221,9 +272,9 @@ SplitMix64 value, with level 0 forced odd.
 *Validation:* the recurrence matches the Fortran77 reference published with the
 2008 paper. The seeding is this library's own choice, constrained as above.
 
-## [MIXMAX](https://en.wikipedia.org/wiki/MIXMAX_generator) 
+## MIXMAX
 
-(1991, G. K. Savvidy and N. G. Ter-Arutyunyan-Savvidy)
+(1991, G. K. Savvidy and N. G. Ter-Arutyunyan-Savvidy | [wiki](https://en.wikipedia.org/wiki/MIXMAX_generator))
 
 `TMIXMAX(ASeed)`. A matrix generator, `V := A·V mod (2⁶¹−1)`, where A is a
 Kolmogorov C-system — the design comes out of ergodic theory rather than number
@@ -261,9 +312,9 @@ SWB widens before comparing so the borrow is decided without wrapping.
 
 *Validation:* second implementation, statistical checks.
 
-## [KISS](https://en.wikipedia.org/wiki/KISS_(algorithm)) 
+## KISS
 
-(1993, G. Marsaglia)
+(1993, G. Marsaglia | [wiki](https://en.wikipedia.org/wiki/KISS_(algorithm)))
 
 `TKISS(ASeed)`. The prototypical combination generator: a multiply-with-carry
 pair packed into one word, a congruential generator, and a 3-shift xorshift,
@@ -274,7 +325,9 @@ produces one.
 
 *Validation:* second implementation, statistical checks.
 
-## [Multiply-with-carry](https://en.wikipedia.org/wiki/Multiply-with-carry) (1994) and [CMWC](https://en.wikipedia.org/wiki/Complementary-multiply-with-carry) (1997)
+## Multiply-with-carry (1994) and CMWC (1997)
+
+(G. Marsaglia | [MWC wiki](https://en.wikipedia.org/wiki/Multiply-with-carry) | [CMWC wiki](https://en.wikipedia.org/wiki/Complementary-multiply-with-carry))
 
 `TMultiplyWithCarry(ASeed, AMultiplier)` forms the 64-bit product `a·x + c`,
 keeping the low half as the new x and the high half as the new carry. Marsaglia's
@@ -286,9 +339,9 @@ MWC leaves behind. Period ≈ 2¹³¹⁰⁸⁶.
 
 *Validation:* second implementation, statistical checks.
 
-## [Mersenne Twister](https://en.wikipedia.org/wiki/Mersenne_Twister) 
+## Mersenne Twister
 
-(1998, M. Matsumoto and T. Nishimura)
+(1998, M. Matsumoto and T. Nishimura | [wiki](https://en.wikipedia.org/wiki/Mersenne_Twister))
 
 `TMersenneTwister(ASeed)`. MT19937: a twisted generalised feedback shift register
 with a 624-word state, period 2¹⁹⁹³⁷−1, still the most widely used modern PRNG
@@ -301,9 +354,9 @@ cryptographically secure: 624 consecutive outputs reveal the entire state.
 implementation's own default seed — gives 3499211612, 581869302, 3890346734,
 3586334585, 545404204. Seed 1 giving 1791095845 is a fixture row too.
 
-## [Xorshift](https://en.wikipedia.org/wiki/Xorshift) 
+## Xorshift
 
-(2003, G. Marsaglia)
+(2003, G. Marsaglia | [wiki](https://en.wikipedia.org/wiki/Xorshift))
 
 `TXorshift(ASeed, AVariant)`. Repeatedly XOR the state with a shifted copy of
 itself. Variant 0 is xorshift32 (13, 17, 5), variant 1 xorshift64 (13, 7, 17),
@@ -312,9 +365,9 @@ is what the later scrambled variants (xorshift+, xoroshiro) exist to disguise.
 
 *Validation:* second implementation, statistical checks.
 
-## [JSF — a small noncryptographic PRNG](https://burtleburtle.net/bob/rand/smallprng.html) 
+## JSF — a small noncryptographic PRNG
 
-(2007, Bob Jenkins)
+(2007, Bob Jenkins | [source](https://burtleburtle.net/bob/rand/smallprng.html))
 
 `TJSF(ASeed)`. Four words chase each other through rotations and additions. No
 proven period bound, but no cheap way to predict it either, and it is very fast
@@ -322,7 +375,9 @@ for its state size. Seeding runs 20 discarded rounds to scatter a weak seed.
 
 *Validation:* second implementation, statistical checks.
 
-## [SplitMix](http://gee.cs.oswego.edu/dl/papers/oopsla14.pdf) (2014, Steele, Lea and Flood)
+## SplitMix (2014, Steele, Lea and Flood)
+
+([paper](http://gee.cs.oswego.edu/dl/papers/oopsla14.pdf))
 
 `TSplitMix64(ASeed, AGamma)`. The state is a plain Weyl sequence — add a fixed
 odd gamma — and every bit of quality comes from the output mixer, Stafford's
@@ -341,7 +396,9 @@ of xoroshiro, MIXMAX, LXM and others. Its mixer is bit-for-bit OpenJDK's
 `E220A8397B1DCDAF`, `6E789E6AA1B965F4`, `06C45D188009454F` — the reference
 splitmix64 sequence — which is a fixture row.
 
-## [PCG](https://www.pcg-random.org/) (2014, O'Neill)
+## PCG (2014, O'Neill)
+
+([pcg-random.org](https://www.pcg-random.org/))
 
 `TPCG32(ASeed, AParam)` — `pcg_setseq_64_xsh_rr_32`, PCG's default variant and
 the one its own documentation recommends reaching for unless there's a
@@ -366,7 +423,9 @@ running that implementation for several seed/stream pairs — including the
 42/54 pair from `pcg-pascal/samples/pcg32-demo.dpr` — and copying its output;
 this unit reproduces it exactly.
 
-## [Random Cycle Bit Generator](https://github.com/ceorron/cycle-bit-random-number-generator) (2016, Cookman)
+## Random Cycle Bit Generator (2016, Cookman)
+
+([GitHub](https://github.com/ceorron/cycle-bit-random-number-generator))
 
 `TRandomCycleBit(ASeed, AReseed)`. The odd one out here: it operates on a bit
 pattern rather than a value. Each pass shifts the input one place left or right,
@@ -392,9 +451,9 @@ reading and what GCC produces.
 repository and compiled, it produces output identical to this unit for 500
 consecutive values across four seeds.
 
-## [Mulberry32](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c) 
+## Mulberry32
 
-(2017, Tommy Ettinger)
+(2017, Tommy Ettinger | [gist](https://gist.github.com/tommyettinger/46a874533244883189143505d203312c))
 
 `TMulberry32(ASeed)`. A 32-bit counter advanced by a fixed odd increment, run
 through an avalanche of multiplies and xor-shifts. Because the counter is what
@@ -403,7 +462,9 @@ generators cannot make.
 
 *Validation:* second implementation, statistical checks.
 
-## [Middle-Square Weyl Sequence](https://arxiv.org/abs/1704.00358) (2017, Widynski)
+## Middle-Square Weyl Sequence (2017, Widynski)
+
+([paper](https://arxiv.org/abs/1704.00358))
 
 `TMiddleSquareWeyl(ASeed, AKey)`. Von Neumann's 1946 method rescued, and the most
 satisfying entry in this collection for that reason — the first algorithm here
@@ -432,9 +493,9 @@ produces. This unit reproduces all 13 exactly, and that sequence is the first
 fixture row — a test that pins the arithmetic precisely because the values are
 degenerate enough to be printed in full.
 
-## [xorshiftR+](https://en.wikipedia.org/wiki/Xorshift#xorshiftr+) 
+## xorshiftR+
 
-(2018, U. C. Çabuk, Ö. Aydın, and G. Dalkılıç)
+(2018, U. C. Çabuk, Ö. Aydın, and G. Dalkılıç | [wiki](https://en.wikipedia.org/wiki/Xorshift#xorshiftr+))
 
 `TXorshiftRPlus(ASeed)`. The **R stands for reduced**: xorshift128+ with step c
 cut from `x ^= y ^ (y >> 26)` down to `x ^= y`, dropping a shift and a xor per
@@ -457,9 +518,9 @@ count of 23 left shifts, 17 right shifts, 2 xors and 1 addition). No published
 output sequence exists to compare against, so this rests on the paper plus the
 statistical checks rather than on a reference run.
 
-## [Xoroshiro128+](https://en.wikipedia.org/wiki/Xoroshiro128+) 
+## Xoroshiro128+
 
-(2018, D. Blackman, S. Vigna)
+(2018, D. Blackman, S. Vigna | [wiki](https://en.wikipedia.org/wiki/Xoroshiro128+))
 
 `TXoroshiro128Plus(ASeed)`. XOR, rotate, shift, rotate over two 64-bit words
 (24/16/37), with the output taken before the state advances. Among the fastest
@@ -470,9 +531,9 @@ through SplitMix64 on Vigna's own advice.
 
 *Validation:* second implementation, statistical checks.
 
-## [Squares](https://en.wikipedia.org/wiki/Counter-based_random_number_generator#Squares_RNG) 
+## Squares
 
-(2020, B. Widynski)
+(2020, B. Widynski | [wiki](https://en.wikipedia.org/wiki/Counter-based_random_number_generator#Squares_RNG))
 
 `TSquares(ASeed, AKey)`. Counter-based: nothing carries between calls except the
 counter. Each output is four rounds of squaring and 32-bit rotation applied to
@@ -486,7 +547,9 @@ weakens the output.
 
 *Validation:* second implementation, statistical checks.
 
-## [LXM](https://doi.org/10.1145/3485525) (2021, Steele and Vigna)
+## LXM (2021, Steele and Vigna)
+
+([paper](https://doi.org/10.1145/3485525))
 
 `TLXM(ASeed)`. The L64X128Mix member of the family, and the backbone of
 `java.util.random` in Java 17. Three parts, as the name says:
@@ -508,7 +571,9 @@ Seeding follows Java's own single-argument constructor exactly.
 `RandomGeneratorFactory.of("L64X128MixRandom")` for 500 consecutive 64-bit values
 across four seeds, seeding included.
 
-## [Collatz-Weyl Generator](https://arxiv.org/abs/2312.17043) (2023, Działa)
+## Collatz-Weyl Generator (2023, Działa)
+
+([paper](https://arxiv.org/abs/2312.17043))
 
 `TCollatzWeyl(ASeed)`. The 64-bit member of the family:
 

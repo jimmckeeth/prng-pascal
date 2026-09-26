@@ -1,8 +1,6 @@
 program test_vandercorput;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,

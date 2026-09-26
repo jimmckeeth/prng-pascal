@@ -34,7 +34,7 @@ Lazarus project files exist for some samples (`lazbuild samples/sample_bbs.lpi`)
 
 ## Delphi
 
-Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutput=..\out`, `DCC_UnitSearchPath=..\src`). These list only `MainSource` and rely on the search path, so adding a unit under `src/` or `tests/` needs no `.dproj` edit. No Delphi compiler is present in this environment, so `.dproj` changes cannot be verified here — when adding a program, copy an existing `.dproj` and update the project name and GUID rather than generating one.
+Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutput=..\out`, `DCC_UnitSearchPath=..\src`). These list only `MainSource` and rely on the search path, so adding a unit under `src/` or `tests/` needs no `.dproj` edit. No Delphi compiler is present in this environment, but the `delphi-remote-build` skill compiles any `.dproj` on a real Delphi install over SSH — use it to verify `.dproj` changes rather than leaving them untested. When adding a program, still copy an existing `.dproj` and update the project name and GUID rather than generating one.
 
 Keep `{$IFDEF FPC}{$MODE DELPHI}{$ENDIF}` at the top of every unit and program; that header is what makes the FPC build accept Delphi syntax. Generator units follow it with `{$Q-}{$R-}`: nearly all of these algorithms rely on unsigned wraparound being silent, and a Delphi Debug configuration with overflow checking on would turn correct behaviour into exceptions. Source directives override project settings, which is why they belong in the unit.
 
@@ -46,12 +46,6 @@ Only 64-bit FPC gets exercised here, so watch for constructs that pass locally a
 - `TBitPRNG` — for generators whose native output is one bit. Descendants implement `NextBit: Byte`; the inherited `Next` packs 32 of them, LSB first. `TBlumBlumShub` and `TLFSR` use this.
 
 `Holon.PRNG.Core` also holds the primitives the generators share: `RotL32` / `RotL64`, `SplitMix64` (expands one seed into a wider state — feeding a counter straight into xoroshiro or MIXMAX starts them in a low-entropy corner), and `SeedStep32` (fills the lagged generators' tables).
-
-**Lifetime is manual and explicit.** `TCustomPRNG` is deliberately *not* an interfaced object: whoever calls `Create` frees the instance, or hands ownership to `SetDefaultPRNG`. An earlier version derived from `TInterfacedObject` while the samples also called `.Free`, which put two ownership models on the same instance — don't reintroduce that.
-
-The global entry points are `DefaultPRNG` (a function, nil until installed), `SetDefaultPRNG(APRNG, AOwnsInstance = True)`, and the `Randomize` / `RandomNumber` wrappers that mirror the RTL's `Randomize` / `Random` shape. `SetDefaultPRNG` frees the generator it replaces when it owned it. **No unit installs itself as the default in its `initialization`** — that made the winner depend on unit initialization order and allocated a generator merely because someone `uses`-ed it. The host application chooses.
-
-Generator units (`src/Holon.PRNG.<Name>.pas`) each define one class, take their algorithm parameters through a constructor alongside the seed, and expose the raw `State` as a read-only property so tests and samples can show the internals.
 
 ### Low-discrepancy sequences (`Holon.LowDiscSeq.*`)
 

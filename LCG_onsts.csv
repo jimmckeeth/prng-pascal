@@ -1,0 +1,23 @@
+Source,modulus m,multiplier a,increment c,
+ZX81/ZX Spectrum,2^16 + 1,75,0,
+ranqd1,2^32,1664525,1013904223,
+Borland C/C++,2^31,22695477,1,
+glibc/GCC,2^31,1103515245,12345,
+ANSI C,2^31,1103515245,12345,https://en.wikipedia.org/wiki/ANSI_C
+Borland Delphi,2^32,134775813,1,https://en.wikipedia.org/wiki/Borland_Delphi
+Turbo Pascal 4.0,2^32,134775813,1,
+Microsoft Visual/Quick C/C++,2^31,214013,2531011,https://en.wikipedia.org/wiki/Visual_C++
+Microsoft VB 6 and earlier,2^24,1140671485,12820163,
+RtlUniform from Native API,2^31 − 1,−18,−60,
+Apple CarbonLib,2^31 − 1,16807,0,https://en.wikipedia.org/wiki/CarbonLib
+C++11's minstd_rand,2^31 − 1,48271,0,
+rsixfour.c,2^64,6364136223846793005,9754186451795953191,https://web.archive.org/web/20231002082724/https://mmix.cs.hm.edu/tools/rsixfour.c
+Newlib,2^63,6364136223846793005,1,https://en.wikipedia.org/wiki/Newlib
+Musl,2^64,6364136223846793005,1,https://en.wikipedia.org/wiki/Musl
+VMS's MTH$RANDOM,2^32,69069,1,
+Java's java.util.Random,2^48,25214903917,11,
+POSIX,2^48,25214903917,11,https://en.wikipedia.org/wiki/POSIX
+random0,134456,8121,28411,
+cc65's rand (original),2^32,16843009,826366247,
+cc65's rand,2^32,16843009,3014898611,
+RANDU,2^31,65539,0,https://en.wikipedia.org/wiki/RANDU

@@ -1,13 +1,11 @@
 unit Holon.PRNG.BBS;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 const
   // Above this the shift-add MulMod itself overflows: it forms Res + A and

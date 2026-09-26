@@ -1,14 +1,11 @@
 unit Holon.PRNG.LFSR;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
-{$Q-}{$R-}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 const
   // Taps 32, 22, 2, 1 -- a maximal-length degree-32 polynomial, so the register

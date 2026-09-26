@@ -1,12 +1,10 @@
 program test_acorn;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.ACORN in '../src/Holon.PRNG.ACORN.pas',
   Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 
@@ -21,7 +19,7 @@ begin
   except
     on E: Exception do
     begin
-      Writeln('Error: ', E.Message);
+      Writeln('Error: ', E.ClassName, ': ', E.Message);
       Halt(1);
     end;
   end;

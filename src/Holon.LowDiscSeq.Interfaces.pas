@@ -1,8 +1,6 @@
 unit Holon.LowDiscSeq.Interfaces;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I Holon.PRNG.inc}
 
 interface
 

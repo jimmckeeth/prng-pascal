@@ -1,14 +1,11 @@
 unit Holon.PRNG.MSWS;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
-{$Q-}{$R-}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 const
   // Widynski's default. The constant should be an irregular bit pattern with

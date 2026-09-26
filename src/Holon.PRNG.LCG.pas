@@ -1,14 +1,11 @@
 unit Holon.PRNG.LCG;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
-{$Q-}{$R-}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 const
   // Presets from the survey of published LCG constants, in source order.

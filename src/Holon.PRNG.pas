@@ -1,12 +1,8 @@
-unit Holon.PRNG.Core;
-
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
-// Every generator here relies on modular wraparound, never on it being trapped.
-{$Q-}{$R-}
+unit Holon.PRNG;
 
 interface
+
+{$I Holon.PRNG.inc}
 
 uses
   SysUtils, Classes;

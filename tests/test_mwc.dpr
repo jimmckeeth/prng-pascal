@@ -1,12 +1,10 @@
 program test_mwc;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.MWC in '../src/Holon.PRNG.MWC.pas',
   Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 

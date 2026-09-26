@@ -1,13 +1,11 @@
 unit Holon.LowDiscSeq.Halton;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.LowDiscSeq.Interfaces, Holon.LowDiscSeq.Core,
+  SysUtils, Holon.LowDiscSeq.Interfaces, Holon.LowDiscSeq,
   Holon.LowDiscSeq.VanDerCorput;
 
 // The Halton sequence in ADimensions: axis i is a van der Corput sequence in

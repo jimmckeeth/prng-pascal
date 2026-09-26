@@ -1,14 +1,11 @@
 unit Holon.PRNG.Squares;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
-{$Q-}{$R-}
+{$I Holon.PRNG.inc}
 
 interface
 
 uses
-  SysUtils, Holon.PRNG.Core;
+  SysUtils, Holon.PRNG;
 
 const
   // One of Widynski's published keys: an odd 64-bit constant with well mixed

@@ -1,12 +1,10 @@
 program sample_middle_square;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas';
 
 var
@@ -16,7 +14,7 @@ begin
   Writeln('Middle-Square PRNG Sample (4 digits)');
   Writeln('Seed: 1234');
   Writeln('-----------------------------------');
-  
+
   PRNG := TMiddleSquare.Create(1234, 4);
   try
     for i := 1 to 10 do
@@ -26,12 +24,12 @@ begin
   finally
     PRNG.Free;
   end;
-  
+
   Writeln;
   Writeln('Middle-Square PRNG Sample (6 digits)');
   Writeln('Seed: 123456');
   Writeln('-----------------------------------');
-  
+
   PRNG := TMiddleSquare.Create(123456, 6);
   try
     for i := 1 to 10 do
@@ -41,7 +39,7 @@ begin
   finally
     PRNG.Free;
   end;
-  
+
   Writeln;
   Writeln('Global PRNG Sample (using Middle-square as default)');
   Writeln('-----------------------------------');

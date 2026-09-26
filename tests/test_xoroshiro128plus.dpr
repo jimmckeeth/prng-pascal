@@ -1,12 +1,10 @@
 program test_xoroshiro128plus;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG.Core in '../src/Holon.PRNG.Core.pas',
+  Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.Xoroshiro128Plus in '../src/Holon.PRNG.Xoroshiro128Plus.pas',
   Holon.PRNG.TestRunner in 'Holon.PRNG.TestRunner.pas';
 

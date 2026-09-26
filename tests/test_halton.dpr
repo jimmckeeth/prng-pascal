@@ -1,13 +1,11 @@
 program test_halton;
 
-{$IFDEF FPC}
-  {$MODE DELPHI}
-{$ENDIF}
+{$I ../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
   Holon.LowDiscSeq.Interfaces in '../src/Holon.LowDiscSeq.Interfaces.pas',
-  Holon.LowDiscSeq.Core in '../src/Holon.LowDiscSeq.Core.pas',
+  Holon.LowDiscSeq in '../src/Holon.LowDiscSeq.pas',
   Holon.LowDiscSeq.VanDerCorput in '../src/Holon.LowDiscSeq.VanDerCorput.pas',
   Holon.LowDiscSeq.Halton in '../src/Holon.LowDiscSeq.Halton.pas',
   Holon.LowDiscSeq.TestRunner in 'Holon.LowDiscSeq.TestRunner.pas';
