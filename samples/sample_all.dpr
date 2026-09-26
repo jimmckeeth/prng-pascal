@@ -33,7 +33,9 @@ uses
   Holon.PRNG.MSWS in '../src/Holon.PRNG.MSWS.pas',
   Holon.PRNG.RCB in '../src/Holon.PRNG.RCB.pas',
   Holon.PRNG.LXM in '../src/Holon.PRNG.LXM.pas',
-  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas';
+  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas',
+  Holon.PRNG.Interfaces in '../src/Holon.PRNG.Interfaces.pas',
+  Holon.PRNG.Provider in '../src/Holon.PRNG.Provider.pas';
 
 const
   Seed = 12345;
@@ -99,6 +101,16 @@ begin
   // The global functions run on whichever generator the application installs.
   Writeln('Global RandomNumber, backed by Xoroshiro128+:');
   SetDefaultPRNG(TXoroshiro128Plus.Create(Seed));
+  Write('  ');
+  for i := 1 to 5 do
+    Write(Format('%11u ', [RandomNumber]));
+  Writeln;
+  Writeln;
+
+  // Holon.PRNG.Provider builds a generator by name instead of by unit/class,
+  // handing back IPRNG -- no .Free anywhere, lifetime is refcount-managed.
+  Writeln('Via the provider, by name (''xoroshiro128plus''):');
+  SetDefaultPRNG(CreatePRNG('xoroshiro128plus', Seed, 0));
   Write('  ');
   for i := 1 to 5 do
     Write(Format('%11u ', [RandomNumber]));

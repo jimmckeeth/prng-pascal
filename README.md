@@ -13,13 +13,13 @@ A collection of **P**seudo**R**andom **N**umber **G**enerators (PRNG), a few **C
 
 ## Using a generator
 
-Every generator derives from `TCustomPRNG` in `Holon.PRNG.Core`, takes its seed and
+Every generator derives from `TCustomPRNG` in `Holon.PRNG`, takes its seed and
 parameters through the constructor, and returns 32 bits from `Next`. Lifetime is
 manual: whoever creates a generator frees it, or hands it to `SetDefaultPRNG`.
 
 ```pascal
 uses
-  Holon.PRNG.Core, Holon.PRNG.Xoroshiro128Plus;
+  Holon.PRNG, Holon.PRNG.Xoroshiro128Plus;
 
 var
   PRNG: TXoroshiro128Plus;
@@ -35,15 +35,37 @@ begin
 end;
 ```
 
-`Holon.PRNG.Core` also provides `Randomize` and `RandomNumber`, mirroring the RTL's
+`Holon.PRNG` also provides `Randomize` and `RandomNumber`, mirroring the RTL's
 `Randomize` / `Random`. They run on whichever generator the application installs,
 and no unit installs itself:
 
 ```pascal
-SetDefaultPRNG(TMersenneTwister.Create(12345));  // takes ownership
+SetDefaultPRNG(TMersenneTwister.Create(12345));  // IPRNG, refcounted from here on
 Randomize;                                       // reseeds from the clock
 Writeln(RandomNumber);
 ```
+
+Every generator also implements `IPRNG` (`Holon.PRNG.Interfaces`), which is what
+`Holon.PRNG.Provider` builds by name instead of by unit/class:
+
+```pascal
+uses
+  Holon.PRNG.Provider;
+
+var
+  PRNG: IPRNG;  // refcounted -- no .Free
+  i: Integer;
+begin
+  PRNG := CreatePRNG('xoroshiro128plus', 12345, 0);
+  for i := 1 to 10 do
+    Writeln(PRNG.Next);
+end;
+```
+
+The two lifetimes must not mix on one instance: a generator built by hand and freed
+manually should never also be held through an interface-typed variable, and a
+generator built by `CreatePRNG` should never be cast back to a class type or freed.
+See `CLAUDE.md`'s Architecture section for why that boundary matters.
 
 Generators whose natural output is a single bit — Blum Blum Shub and the LFSR —
 derive from `TBitPRNG` and add `NextBit`; their `Next` packs 32 of those. The

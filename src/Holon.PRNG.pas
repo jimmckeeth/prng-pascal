@@ -5,18 +5,19 @@ interface
 {$I Holon.PRNG.inc}
 
 uses
-  SysUtils, Classes;
+  SysUtils, Classes, Holon.PRNG.Interfaces;
 
 type
   { TCustomPRNG }
-  // Base class for every generator in this library.
-  //
-  // Lifetime is manual and explicit: whoever calls Create owns the instance
-  // and frees it, or hands ownership to SetDefaultPRNG. There is deliberately
-  // no reference counting, so an instance can never be released out from under
-  // a caller that still holds it, and a generator can be passed around as a
-  // plain object without a second ownership model shadowing the first.
-  TCustomPRNG = class
+  // Base class for every generator in this library. Implements IPRNG via true
+  // TInterfacedObject refcounting -- see Holon.PRNG.Interfaces and CLAUDE.md's
+  // Architecture section for why that's safe alongside the manual lifetime
+  // below: whoever calls Create still owns the instance and frees it (or hands
+  // ownership to SetDefaultPRNG) as long as it's never also assigned to an
+  // interface-typed variable, which is what keeps the refcount inert for every
+  // directly-constructed generator. Only Holon.PRNG.Provider-vended instances
+  // are held as IPRNG, and those are never manually freed.
+  TCustomPRNG = class(TInterfacedObject, IPRNG)
   protected
     procedure SetSeed(ASeed: UInt64); virtual; abstract;
   public
@@ -35,12 +36,12 @@ type
 
 // The generator backing the global Randomize and RandomNumber, or nil when the
 // host application has not installed one.
-function DefaultPRNG: TCustomPRNG;
+function DefaultPRNG: IPRNG;
 
-// Installs APRNG as the default generator, freeing the previously installed one
-// if it was owned. Ownership of APRNG transfers unless AOwnsInstance is False,
-// which lets a caller install a generator whose lifetime it manages itself.
-procedure SetDefaultPRNG(APRNG: TCustomPRNG; AOwnsInstance: Boolean = True);
+// Installs APRNG as the default generator. Lifetime is interface-managed: the
+// previously installed generator (if any) is released as soon as nothing else
+// references it, with no separate ownership flag to get wrong.
+procedure SetDefaultPRNG(APRNG: IPRNG);
 
 procedure Randomize;
 function RandomNumber: UInt32;
@@ -62,8 +63,7 @@ function SeedStep32(var AState: UInt32): UInt32;
 implementation
 
 var
-  GDefaultPRNG: TCustomPRNG = nil;
-  GOwnsDefault: Boolean = False;
+  GDefaultPRNG: IPRNG = nil;
 
 { TCustomPRNG }
 
@@ -121,20 +121,14 @@ end;
 
 { Global Functions }
 
-function DefaultPRNG: TCustomPRNG;
+function DefaultPRNG: IPRNG;
 begin
   Result := GDefaultPRNG;
 end;
 
-procedure SetDefaultPRNG(APRNG: TCustomPRNG; AOwnsInstance: Boolean);
+procedure SetDefaultPRNG(APRNG: IPRNG);
 begin
-  // Re-installing the current generator must not free it out from under itself.
-  if APRNG = GDefaultPRNG then
-    Exit;
-  if GOwnsDefault then
-    GDefaultPRNG.Free;
   GDefaultPRNG := APRNG;
-  GOwnsDefault := AOwnsInstance and Assigned(APRNG);
 end;
 
 procedure Randomize;
