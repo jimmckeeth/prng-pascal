@@ -32,6 +32,10 @@ fpc -Fu./src -FE./out -FU./out ./samples/sample_all.dpr && ./out/sample_all
 
 Lazarus project files exist for some samples (`lazbuild samples/sample_bbs.lpi`), but the `fpc` command line above is the reliable path since not every program has one. An `.lpi` needs `<OtherUnitFiles Value="../src"/>` to resolve `Holon.PRNG.Core`.
 
+## Benchmark (`bench/`)
+
+`bench/prng_bench.dpr` is a console benchmark; `bench/README.md` documents it. The measuring code is split into UI-free `Holon.PRNG.Bench.*` units (Platform, Subjects, Engine, Report) because a FireMonkey front end is planned to reuse them unchanged — keep console I/O in the `.dpr` only. A new generator needs one factory plus one `Lib(...)` line in `RegisterAllSubjects`. `BENCH_PCG_PASCAL` (in `bench/Holon.PRNG.Bench.inc`, or `-d`) pulls in `../pcg-pascal/src/PCG.Variants`. Unlike the tests, `bench/prng_bench.dproj` targets Win32/Win64/Linux64 with Release as the default and writes to `out/<Platform>/<Config>/`. FPC has no way to report its `-O` level, so build the bench with `-O3` explicitly.
+
 ## Delphi
 
 Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutput=..\out`, `DCC_UnitSearchPath=..\src`). These list only `MainSource` and rely on the search path, so adding a unit under `src/` or `tests/` needs no `.dproj` edit. No Delphi compiler is present in this environment, but the `delphi-remote-build` skill compiles any `.dproj` on a real Delphi install over SSH — use it to verify `.dproj` changes rather than leaving them untested. When adding a program, still copy an existing `.dproj` and update the project name and GUID rather than generating one.

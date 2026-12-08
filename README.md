@@ -119,5 +119,16 @@ MSVC's `rand()`, the ANSI C LCG, and MT19937 seeded with 5489 — those sequence
 are the fixture rows, so the suite is anchored to the literature rather than only
 to itself.
 
+### Benchmark
+
+[`bench/`](bench/README.md) holds `prng_bench`, which times every generator here
+against the compiler's built-in `Random` (and, with `BENCH_PCG_PASCAL` defined,
+against [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
+
+```sh
+mkdir -p out/units
+fpc -O3 -Fu./src -FE./out -FU./out/units ./bench/prng_bench.dpr && ./out/prng_bench
+```
+
 Everything is built and tested in FPC 3.2.3 under Linux, and Delphi 13.2 under Win32, Win64, & Linux64.
 
