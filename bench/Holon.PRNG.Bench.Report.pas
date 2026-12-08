@@ -383,8 +383,14 @@ begin
     '    "compiler": ' + JsonStr(AEnv.Compiler) + ',' + NL +
     '    "target": ' + JsonStr(AEnv.Target) + ',' + NL +
     '    "os": ' + JsonStr(AEnv.OSVersion) + ',' + NL +
-    '    "cpu": ' + JsonStr(AEnv.CPUName) + ',' + NL +
-    '    "cpu_count": ' + IntToStr(AEnv.CPUCount) + ',' + NL +
+    '    "cpu": ' + JsonStr(AEnv.CPU.Brand) + ',' + NL +
+    '    "cpu_architecture": ' + JsonStr(AEnv.CPU.ArchitectureName) + ',' + NL +
+    '    "cpu_vendor": ' + JsonStr(AEnv.CPU.Vendor) + ',' + NL +
+    '    "cpu_family": ' + IntToStr(AEnv.CPU.Family) + ',' + NL +
+    '    "cpu_model": ' + IntToStr(AEnv.CPU.Model) + ',' + NL +
+    '    "cpu_stepping": ' + IntToStr(AEnv.CPU.Stepping) + ',' + NL +
+    '    "cpu_features": ' + JsonStr(AEnv.CPU.FeatureList) + ',' + NL +
+    '    "cpu_count": ' + IntToStr(AEnv.CPU.LogicalProcessors) + ',' + NL +
     '    "pointer_bits": ' + IntToStr(AEnv.PointerBits) + ',' + NL +
     '    "optimization": ' + JsonStr(AEnv.Optimization) + ',' + NL +
     '    "timer_hz": ' + IntToStr(AEnv.TimerFrequency) + ',' + NL +
@@ -456,8 +462,9 @@ begin
       AEnv.Optimization]) + NL;
   if AEnv.OSVersion <> '' then
     Result := Result + '- ' + AEnv.OSVersion + NL;
-  if AEnv.CPUName <> '' then
-    Result := Result + '- ' + AEnv.CPUName + Format(', %d logical CPUs', [AEnv.CPUCount]) + NL;
+  Result := Result + '- CPU: ' + AEnv.CPU.Summary + NL;
+  if AEnv.CPU.Features <> [] then
+    Result := Result + '- CPU features: ' + AEnv.CPU.FeatureList + NL;
   Result := Result + '- ' + DescribeSettings(ASettings) + NL;
 
   for K := Low(TBenchKind) to High(TBenchKind) do

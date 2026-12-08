@@ -9,6 +9,9 @@ unit Holon.PRNG.Bench.Platform;
 
 interface
 
+uses
+  Holon.CPUInfo;
+
 type
   { TBenchClock }
   // A monotonic tick counter. Delphi uses TStopwatch on every platform; FPC has
@@ -27,8 +30,7 @@ type
     Compiler: string;      // e.g. 'Free Pascal 3.2.2' or 'Delphi 37.0'
     Target: string;        // e.g. 'x86_64-win64'
     OSVersion: string;     // best effort; empty where the RTL cannot say
-    CPUName: string;       // best effort; empty where it cannot be read
-    CPUCount: Integer;
+    CPU: TCPUInfo;         // vendor, brand, signature, feature flags
     PointerBits: Integer;
     // 'on' or 'off' under Delphi ($O). FPC sets no symbol or switch for its -O
     // level, so there it is 'unknown' and the build command is the record.
@@ -45,7 +47,7 @@ implementation
 uses
 {$IFDEF FPC}
   {$IFDEF MSWINDOWS}
-  Windows, Registry,
+  Windows,
   {$ENDIF}
   {$IFDEF UNIX}
   BaseUnix, Unix, {$IFDEF LINUX}Linux,{$ENDIF}
@@ -53,7 +55,7 @@ uses
   SysUtils, Classes;
 {$ELSE}
   {$IFDEF MSWINDOWS}
-  System.Win.Registry, Winapi.Windows,
+  Winapi.Windows,
   {$ENDIF}
   System.Diagnostics, System.SysUtils, System.Classes;
 {$ENDIF}
@@ -161,69 +163,6 @@ begin
 {$ENDIF}
 end;
 
-function ReadCPUName: string;
-{$IF Defined(MSWINDOWS)}
-var
-  Reg: TRegistry;
-begin
-  Result := '';
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    Reg.RootKey := HKEY_LOCAL_MACHINE;
-    if Reg.OpenKeyReadOnly('HARDWARE\DESCRIPTION\System\CentralProcessor\0') then
-    try
-      if Reg.ValueExists('ProcessorNameString') then
-        Result := Trim(Reg.ReadString('ProcessorNameString'));
-    finally
-      Reg.CloseKey;
-    end;
-  except
-    Result := '';
-  end;
-  Reg.Free;
-end;
-{$ELSEIF Defined(LINUX)}
-var
-  Lines: TStringList;
-  i, P: Integer;
-  S: string;
-begin
-  Result := '';
-  if not FileExists('/proc/cpuinfo') then
-    Exit;
-  Lines := TStringList.Create;
-  try
-    try
-      Lines.LoadFromFile('/proc/cpuinfo');
-    except
-      Exit;
-    end;
-    for i := 0 to Lines.Count - 1 do
-    begin
-      S := Lines[i];
-      // x86 says 'model name'; many ARM kernels only say 'Hardware' or 'Model'.
-      if (Pos('model name', S) = 1) or (Pos('Model', S) = 1) or
-         (Pos('Hardware', S) = 1) then
-      begin
-        P := Pos(':', S);
-        if P > 0 then
-        begin
-          Result := Trim(Copy(S, P + 1, MaxInt));
-          if Result <> '' then
-            Exit;
-        end;
-      end;
-    end;
-  finally
-    Lines.Free;
-  end;
-end;
-{$ELSE}
-begin
-  Result := '';
-end;
-{$IFEND}
-
 function GetBenchEnvironment: TBenchEnvironment;
 begin
   Result.Compiler := CompilerName;
@@ -233,8 +172,7 @@ begin
 {$ELSE}
   Result.OSVersion := TOSVersion.ToString;
 {$ENDIF}
-  Result.CPUName := ReadCPUName;
-  Result.CPUCount := TThread.ProcessorCount;
+  Result.CPU := GetCPUInfo;
   Result.PointerBits := SizeOf(Pointer) * 8;
 {$IFDEF FPC}
   Result.Optimization := 'unknown';
@@ -261,10 +199,13 @@ begin
     ', optimization ' + Optimization;
   if OSVersion <> '' then
     Result := Result + sLineBreak + OSVersion;
-  if CPUName <> '' then
-    Result := Result + sLineBreak + CPUName + Format(', %d logical CPUs', [CPUCount])
-  else
-    Result := Result + sLineBreak + Format('%d logical CPUs', [CPUCount]);
+  Result := Result + sLineBreak + 'CPU: ' + CPU.Summary;
+  if CPU.Features <> [] then
+  begin
+    Result := Result + sLineBreak + 'CPU features: ' + CPU.FeatureList;
+    if CPU.Has(cfAVX) and not CPU.OSAVXEnabled then
+      Result := Result + ' (AVX state not enabled by the OS)';
+  end;
   Result := Result + sLineBreak + Format('Timer frequency %d Hz; pcg-pascal %s',
     [TimerFrequency, OnOff[PCGPascal]]);
 end;

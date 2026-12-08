@@ -12,6 +12,7 @@ program prng_bench;
 uses
   SysUtils,
   Classes,
+  Holon.CPUInfo in 'Holon.CPUInfo.pas',
   Holon.PRNG.Bench.Platform in 'Holon.PRNG.Bench.Platform.pas',
   Holon.PRNG.Bench.Subjects in 'Holon.PRNG.Bench.Subjects.pas',
   Holon.PRNG.Bench.Engine in 'Holon.PRNG.Bench.Engine.pas',

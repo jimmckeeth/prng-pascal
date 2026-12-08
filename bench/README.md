@@ -90,11 +90,12 @@ Things to keep in mind when reading the numbers:
 ## Architecture (shared with the FireMonkey front end)
 
 The console program is a thin shell. Everything else is UI-free and lives in
-four units that a GUI can use as they are:
+five units that a GUI can use as they are:
 
 | Unit | Role |
 |---|---|
-| `Holon.PRNG.Bench.Platform` | `TBenchClock` (monotonic ticks: `TStopwatch` in Delphi, QPC / `clock_gettime` in FPC) and `GetBenchEnvironment` (compiler, target, OS, CPU). The only platform-specific code. |
+| `Holon.PRNG.Bench.Platform` | `TBenchClock` (monotonic ticks: `TStopwatch` in Delphi, QPC / `clock_gettime` in FPC) and `GetBenchEnvironment` (compiler, target, OS, CPU). Platform-specific code lives here and in `Holon.CPUInfo`. |
+| `Holon.CPUInfo` | `GetCPUInfo`: vendor, brand, family/model/stepping, logical processors and instruction-set flags (SSE2 ... AVX-512F, AES-NI, SHA, RDRAND/RDSEED), plus whether the OS saves AVX state. CPUID on x86/x64 under both compilers, the registry or `/proc/cpuinfo` elsewhere. Has no project dependencies, so other Holon projects can take the file as is. |
 | `Holon.PRNG.Bench.Subjects` | `TBenchSubject` and its adapters (any `TCustomPRNG`, the RTL `Random`, pcg-pascal records); `TBenchCatalog` owns them all, each with an `Enabled` flag and `SelectCanonical` / `SelectAll` / `SelectMatching` presets. |
 | `Holon.PRNG.Bench.Engine` | `TBenchSettings`, `TBenchResult`, and `TBenchRunner`: synchronous `Run`, thread-safe `Cancel`, `OnProgress` / `OnResult` events (`of object`, so FPC and Delphi both accept them). |
 | `Holon.PRNG.Bench.Report` | Results to text table, CSV, JSON and Markdown, as strings; `SortedIndices` and `SpeedupVsReference` for a grid that wants the same order and figures. |

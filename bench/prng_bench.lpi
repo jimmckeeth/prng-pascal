@@ -29,6 +29,10 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="Holon.CPUInfo.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="Holon.PRNG.Bench.Platform.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
