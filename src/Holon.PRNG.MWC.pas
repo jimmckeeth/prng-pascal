@@ -52,9 +52,13 @@ var
 begin
   // a * x + c peaks just inside a UInt64 for a 32-bit multiplier and carry.
   T := FA * FX + FC;
+  {$IFDEF PRNG_TRACE}TraceValue('T := FA * FX + FC;', UInt64(T));{$ENDIF}
   FC := T shr 32;
+  {$IFDEF PRNG_TRACE}TraceValue('FC := T shr 32;', UInt64(FC));{$ENDIF}
   FX := T and $FFFFFFFF;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := T and $FFFFFFFF;', UInt64(FX));{$ENDIF}
   Result := UInt32(FX);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FX);', UInt64(Result));{$ENDIF}
 end;
 
 end.

@@ -51,16 +51,24 @@ var
   MWC: UInt32;
 begin
   FZ := 36969 * (FZ and $FFFF) + (FZ shr 16);
+  {$IFDEF PRNG_TRACE}TraceValue('FZ := 36969 * (FZ and $FFFF) + (FZ shr 16);', UInt64(FZ));{$ENDIF}
   FW := 18000 * (FW and $FFFF) + (FW shr 16);
+  {$IFDEF PRNG_TRACE}TraceValue('FW := 18000 * (FW and $FFFF) + (FW shr 16);', UInt64(FW));{$ENDIF}
   MWC := (FZ shl 16) + FW;
+  {$IFDEF PRNG_TRACE}TraceValue('MWC := (FZ shl 16) + FW;', UInt64(MWC));{$ENDIF}
 
   FJcong := 69069 * FJcong + 1234567;
+  {$IFDEF PRNG_TRACE}TraceValue('FJcong := 69069 * FJcong + 1234567;', UInt64(FJcong));{$ENDIF}
 
   FJsr := FJsr xor (FJsr shl 17);
+  {$IFDEF PRNG_TRACE}TraceValue('FJsr := FJsr xor (FJsr shl 17);', UInt64(FJsr));{$ENDIF}
   FJsr := FJsr xor (FJsr shr 13);
+  {$IFDEF PRNG_TRACE}TraceValue('FJsr := FJsr xor (FJsr shr 13);', UInt64(FJsr));{$ENDIF}
   FJsr := FJsr xor (FJsr shl 5);
+  {$IFDEF PRNG_TRACE}TraceValue('FJsr := FJsr xor (FJsr shl 5);', UInt64(FJsr));{$ENDIF}
 
   Result := (MWC xor FJcong) + FJsr;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := (MWC xor FJcong) + FJsr;', UInt64(Result));{$ENDIF}
 end;
 
 end.

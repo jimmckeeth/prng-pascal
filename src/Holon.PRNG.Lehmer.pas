@@ -54,7 +54,9 @@ function TLehmer.Next: UInt32;
 begin
   // a * x peaks near 48271 * 2^31, comfortably inside a UInt64.
   FState := (FA * FState) mod FM;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := (FA * FState) mod FM;', UInt64(FState));{$ENDIF}
   Result := UInt32(FState);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FState);', UInt64(Result));{$ENDIF}
 end;
 
 end.

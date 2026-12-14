@@ -100,23 +100,34 @@ var
   TempP, TempPO, TempV, Sum, Ovflow: UInt64;
 begin
   TempV := FSumTot;
+  {$IFDEF PRNG_TRACE}TraceValue('TempV := FSumTot;', UInt64(TempV));{$ENDIF}
   FV[0] := TempV;
+  {$IFDEF PRNG_TRACE}TraceValue('FV[0] := TempV;', UInt64(FV[0]));{$ENDIF}
   Sum := TempV;
+  {$IFDEF PRNG_TRACE}TraceValue('Sum := TempV;', UInt64(Sum));{$ENDIF}
   Ovflow := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('Ovflow := 0;', UInt64(Ovflow));{$ENDIF}
   TempP := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('TempP := 0;', UInt64(TempP));{$ENDIF}
   for i := 1 to MixmaxN - 1 do
   begin
     TempPO := MulWU(TempP);
+    {$IFDEF PRNG_TRACE}TraceValue('TempPO := MulWU(TempP);', UInt64(TempPO));{$ENDIF}
     TempP := ModAdd(TempP, FV[i]);
+    {$IFDEF PRNG_TRACE}TraceValue('TempP := ModAdd(TempP, FV[i]);', UInt64(TempP));{$ENDIF}
     TempV := ModMersenne(TempV + TempP + TempPO);
+    {$IFDEF PRNG_TRACE}TraceValue('TempV := ModMersenne(TempV + TempP + TempPO);', UInt64(TempV));{$ENDIF}
     FV[i] := TempV;
+    {$IFDEF PRNG_TRACE}TraceValue('FV[i] := TempV;', UInt64(FV[i]));{$ENDIF}
     // Deliberately a raw 64-bit accumulation; the overflows are counted and
     // folded back in at the end, which is cheaper than reducing every step.
     Sum := Sum + TempV;
+    {$IFDEF PRNG_TRACE}TraceValue('Sum := Sum + TempV;', UInt64(Sum));{$ENDIF}
     if Sum < TempV then
       Inc(Ovflow);
   end;
   FSumTot := ModMersenne(ModMersenne(Sum) + (Ovflow shl 3));
+  {$IFDEF PRNG_TRACE}TraceValue('FSumTot := ModMersenne(ModMersenne(Sum) + (Ovflow shl 3));', UInt64(FSumTot));{$ENDIF}
 end;
 
 function TMIXMAX.NextRaw: UInt64;
@@ -124,19 +135,23 @@ begin
   if FCounter <= MixmaxN - 1 then
   begin
     Result := FV[FCounter];
+    {$IFDEF PRNG_TRACE}TraceValue('Result := FV[FCounter];', UInt64(Result));{$ENDIF}
     Inc(FCounter);
   end
   else
   begin
     Iterate;
     FCounter := 2;
+    {$IFDEF PRNG_TRACE}TraceValue('FCounter := 2;', UInt64(FCounter));{$ENDIF}
     Result := FV[1];
+    {$IFDEF PRNG_TRACE}TraceValue('Result := FV[1];', UInt64(Result));{$ENDIF}
   end;
 end;
 
 function TMIXMAX.Next: UInt32;
 begin
   Result := UInt32(NextRaw shr 29); // top 32 of 61 bits
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(NextRaw shr 29);', UInt64(Result));{$ENDIF}
 end;
 
 end.

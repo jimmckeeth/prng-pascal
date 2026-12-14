@@ -55,21 +55,32 @@ var
   X, Y, Z: UInt64;
 begin
   Y := ACounter * FKey;
+  {$IFDEF PRNG_TRACE}TraceValue('Y := ACounter * FKey;', UInt64(Y));{$ENDIF}
   X := Y;
+  {$IFDEF PRNG_TRACE}TraceValue('X := Y;', UInt64(X));{$ENDIF}
   Z := Y + FKey;
+  {$IFDEF PRNG_TRACE}TraceValue('Z := Y + FKey;', UInt64(Z));{$ENDIF}
 
   X := X * X + Y;
+  {$IFDEF PRNG_TRACE}TraceValue('X := X * X + Y;', UInt64(X));{$ENDIF}
   X := (X shr 32) or (X shl 32); // round 1
+  {$IFDEF PRNG_TRACE}TraceValue('X := (X shr 32) or (X shl 32);', UInt64(X));{$ENDIF}
   X := X * X + Z;
+  {$IFDEF PRNG_TRACE}TraceValue('X := X * X + Z;', UInt64(X));{$ENDIF}
   X := (X shr 32) or (X shl 32); // round 2
+  {$IFDEF PRNG_TRACE}TraceValue('X := (X shr 32) or (X shl 32);', UInt64(X));{$ENDIF}
   X := X * X + Y;
+  {$IFDEF PRNG_TRACE}TraceValue('X := X * X + Y;', UInt64(X));{$ENDIF}
   X := (X shr 32) or (X shl 32); // round 3
+  {$IFDEF PRNG_TRACE}TraceValue('X := (X shr 32) or (X shl 32);', UInt64(X));{$ENDIF}
   Result := UInt32((X * X + Z) shr 32); // round 4
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32((X * X + Z) shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 function TSquares.Next: UInt32;
 begin
   Result := ValueAt(FCounter);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := ValueAt(FCounter);', UInt64(Result));{$ENDIF}
   Inc(FCounter);
 end;
 

@@ -59,10 +59,15 @@ end;
 function TMiddleSquareWeyl.Next: UInt32;
 begin
   FX := FX * FX;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := FX * FX;', UInt64(FX));{$ENDIF}
   FW := FW + FS;
+  {$IFDEF PRNG_TRACE}TraceValue('FW := FW + FS;', UInt64(FW));{$ENDIF}
   FX := FX + FW;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := FX + FW;', UInt64(FX));{$ENDIF}
   FX := (FX shr 32) or (FX shl 32);
+  {$IFDEF PRNG_TRACE}TraceValue('FX := (FX shr 32) or (FX shl 32);', UInt64(FX));{$ENDIF}
   Result := UInt32(FX);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FX);', UInt64(Result));{$ENDIF}
 end;
 
 end.

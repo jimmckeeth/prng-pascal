@@ -58,9 +58,13 @@ var
   X: UInt32;
 begin
   FIndex := (FIndex + 1) and (CmwcR - 1);
+  {$IFDEF PRNG_TRACE}TraceValue('FIndex := (FIndex + 1) and (CmwcR - 1);', UInt64(FIndex));{$ENDIF}
   T := CmwcA * FQ[FIndex] + FC;
+  {$IFDEF PRNG_TRACE}TraceValue('T := CmwcA * FQ[FIndex] + FC;', UInt64(T));{$ENDIF}
   FC := T shr 32;
+  {$IFDEF PRNG_TRACE}TraceValue('FC := T shr 32;', UInt64(FC));{$ENDIF}
   X := UInt32(T) + UInt32(FC);
+  {$IFDEF PRNG_TRACE}TraceValue('X := UInt32(T) + UInt32(FC);', UInt64(X));{$ENDIF}
   // The fold can carry once more, which bumps both the value and the carry.
   if X < UInt32(FC) then
   begin
@@ -68,7 +72,9 @@ begin
     Inc(FC);
   end;
   FQ[FIndex] := CmwcB - X;
+  {$IFDEF PRNG_TRACE}TraceValue('FQ[FIndex] := CmwcB - X;', UInt64(FQ[FIndex]));{$ENDIF}
   Result := FQ[FIndex];
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FQ[FIndex];', UInt64(Result));{$ENDIF}
 end;
 
 end.

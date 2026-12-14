@@ -58,15 +58,21 @@ var
   XOld: UInt64;
 begin
   XOld := FX;
+  {$IFDEF PRNG_TRACE}TraceValue('XOld := FX;', UInt64(XOld));{$ENDIF}
   FA := FA + XOld;
+  {$IFDEF PRNG_TRACE}TraceValue('FA := FA + XOld;', UInt64(FA));{$ENDIF}
   FWeyl := FWeyl + FS;
+  {$IFDEF PRNG_TRACE}TraceValue('FWeyl := FWeyl + FS;', UInt64(FWeyl));{$ENDIF}
   FX := ((XOld shr 1) * (FA or 1)) xor FWeyl;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := ((XOld shr 1) * (FA or 1)) xor FWeyl;', UInt64(FX));{$ENDIF}
   Result := (FA shr 48) xor FX;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := (FA shr 48) xor FX;', UInt64(Result));{$ENDIF}
 end;
 
 function TCollatzWeyl.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.

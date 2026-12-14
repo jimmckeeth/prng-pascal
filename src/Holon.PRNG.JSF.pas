@@ -48,11 +48,17 @@ var
   E: UInt32;
 begin
   E := FA - RotL32(FB, 27);
+  {$IFDEF PRNG_TRACE}TraceValue('E := FA - RotL32(FB, 27);', UInt64(E));{$ENDIF}
   FA := FB xor RotL32(FC, 17);
+  {$IFDEF PRNG_TRACE}TraceValue('FA := FB xor RotL32(FC, 17);', UInt64(FA));{$ENDIF}
   FB := FC + FD;
+  {$IFDEF PRNG_TRACE}TraceValue('FB := FC + FD;', UInt64(FB));{$ENDIF}
   FC := FD + E;
+  {$IFDEF PRNG_TRACE}TraceValue('FC := FD + E;', UInt64(FC));{$ENDIF}
   FD := E + FA;
+  {$IFDEF PRNG_TRACE}TraceValue('FD := E + FA;', UInt64(FD));{$ENDIF}
   Result := FD;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FD;', UInt64(Result));{$ENDIF}
 end;
 
 end.

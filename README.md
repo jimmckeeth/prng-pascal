@@ -103,6 +103,14 @@ middle-square method produces values below `10^digits`, and Lehmer below
 | Squares | `Holon.PRNG.Squares` | `TSquares` |
 | LXM | `Holon.PRNG.LXM` | `TLXM` |
 | Collatz-Weyl | `Holon.PRNG.CWG` | `TCollatzWeyl` |
+| ISAAC 🔒 | `Holon.CSPRNG.ISAAC` | `TISAAC` |
+| ISAAC-64 🔒 | `Holon.CSPRNG.ISAAC` | `TISAAC64` |
+
+The cryptographic generators in `Holon.CSPRNG.*` (ISAAC and ISAAC-64 so far) derive
+from `TCustomCSPRNG` in `Holon.CSPRNG.Core` instead. It is a sibling of
+`TCustomPRNG`, not a descendant, because their seeds are blocks of words rather
+than a single `UInt64`: ISAAC is built from a `TISAACSeed` / `TISAAC64Seed` array,
+or from a `UInt64` through a convenience overload. Lifetime is manual, as above.
 
 ## Not yet implemented
 

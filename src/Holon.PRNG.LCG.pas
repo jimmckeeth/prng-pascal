@@ -175,9 +175,15 @@ end;
 function TLinearCongruential.Reduce(AValue: UInt64): UInt64;
 begin
   if FModBits > 0 then
-    Result := AValue and FMask
+    begin
+      Result := AValue and FMask;
+      {$IFDEF PRNG_TRACE}TraceValue('Result := AValue and FMask;', UInt64(Result));{$ENDIF}
+    end
   else
-    Result := AValue mod FModulus;
+    begin
+      Result := AValue mod FModulus;
+      {$IFDEF PRNG_TRACE}TraceValue('Result := AValue mod FModulus;', UInt64(Result));{$ENDIF}
+    end;
 end;
 
 procedure TLinearCongruential.SetSeed(ASeed: UInt64);
@@ -191,7 +197,9 @@ end;
 function TLinearCongruential.Next: UInt32;
 begin
   FState := Reduce(FA * FState + FC);
+  {$IFDEF PRNG_TRACE}TraceValue('FState := Reduce(FA * FState + FC);', UInt64(FState));{$ENDIF}
   Result := UInt32(FState shr FShift) and FOutMask;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FState shr FShift) and FOutMask;', UInt64(Result));{$ENDIF}
 end;
 
 end.

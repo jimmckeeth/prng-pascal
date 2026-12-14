@@ -52,9 +52,14 @@ end;
 function TLFSR.NextBit: Byte;
 begin
   Result := FState and 1;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FState and 1;', UInt64(Result));{$ENDIF}
   FState := FState shr 1;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := FState shr 1;', UInt64(FState));{$ENDIF}
   if Result <> 0 then
-    FState := FState xor FPoly;
+    begin
+      FState := FState xor FPoly;
+      {$IFDEF PRNG_TRACE}TraceValue('FState := FState xor FPoly;', UInt64(FState));{$ENDIF}
+    end;
 end;
 
 end.

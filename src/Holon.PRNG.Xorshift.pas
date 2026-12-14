@@ -77,24 +77,40 @@ begin
     0:
       begin
         FX32 := FX32 xor (FX32 shl 13);
+        {$IFDEF PRNG_TRACE}TraceValue('FX32 := FX32 xor (FX32 shl 13);', UInt64(FX32));{$ENDIF}
         FX32 := FX32 xor (FX32 shr 17);
+        {$IFDEF PRNG_TRACE}TraceValue('FX32 := FX32 xor (FX32 shr 17);', UInt64(FX32));{$ENDIF}
         FX32 := FX32 xor (FX32 shl 5);
+        {$IFDEF PRNG_TRACE}TraceValue('FX32 := FX32 xor (FX32 shl 5);', UInt64(FX32));{$ENDIF}
         Result := FX32;
+        {$IFDEF PRNG_TRACE}TraceValue('Result := FX32;', UInt64(Result));{$ENDIF}
       end;
     1:
       begin
         FX64 := FX64 xor (FX64 shl 13);
+        {$IFDEF PRNG_TRACE}TraceValue('FX64 := FX64 xor (FX64 shl 13);', UInt64(FX64));{$ENDIF}
         FX64 := FX64 xor (FX64 shr 7);
+        {$IFDEF PRNG_TRACE}TraceValue('FX64 := FX64 xor (FX64 shr 7);', UInt64(FX64));{$ENDIF}
         FX64 := FX64 xor (FX64 shl 17);
+        {$IFDEF PRNG_TRACE}TraceValue('FX64 := FX64 xor (FX64 shl 17);', UInt64(FX64));{$ENDIF}
         Result := UInt32(FX64 shr 32);
+        {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FX64 shr 32);', UInt64(Result));{$ENDIF}
       end;
   else
-    T := FS[0] xor (FS[0] shl 11);
+    begin
+      T := FS[0] xor (FS[0] shl 11);
+      {$IFDEF PRNG_TRACE}TraceValue('T := FS[0] xor (FS[0] shl 11);', UInt64(T));{$ENDIF}
+    end;
     FS[0] := FS[1];
+    {$IFDEF PRNG_TRACE}TraceValue('FS[0] := FS[1];', UInt64(FS[0]));{$ENDIF}
     FS[1] := FS[2];
+    {$IFDEF PRNG_TRACE}TraceValue('FS[1] := FS[2];', UInt64(FS[1]));{$ENDIF}
     FS[2] := FS[3];
+    {$IFDEF PRNG_TRACE}TraceValue('FS[2] := FS[3];', UInt64(FS[2]));{$ENDIF}
     FS[3] := FS[3] xor (FS[3] shr 19) xor T xor (T shr 8);
+    {$IFDEF PRNG_TRACE}TraceValue('FS[3] := FS[3] xor (FS[3] shr 19) xor T xor (T shr 8);', UInt64(FS[3]));{$ENDIF}
     Result := FS[3];
+    {$IFDEF PRNG_TRACE}TraceValue('Result := FS[3];', UInt64(Result));{$ENDIF}
   end;
 end;
 

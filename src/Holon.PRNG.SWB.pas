@@ -55,16 +55,28 @@ var
   Minuend, Subtrahend: UInt64;
 begin
   Minuend := FTab[FQ];
+  {$IFDEF PRNG_TRACE}TraceValue('Minuend := FTab[FQ];', UInt64(Minuend));{$ENDIF}
   // Widened before the compare so the borrow is decided without wrapping.
   Subtrahend := UInt64(FTab[FP]) + FBorrow;
+  {$IFDEF PRNG_TRACE}TraceValue('Subtrahend := UInt64(FTab[FP]) + FBorrow;', UInt64(Subtrahend));{$ENDIF}
   if Minuend < Subtrahend then
-    FBorrow := 1
+    begin
+      FBorrow := 1;
+      {$IFDEF PRNG_TRACE}TraceValue('FBorrow := 1;', UInt64(FBorrow));{$ENDIF}
+    end
   else
-    FBorrow := 0;
+    begin
+      FBorrow := 0;
+      {$IFDEF PRNG_TRACE}TraceValue('FBorrow := 0;', UInt64(FBorrow));{$ENDIF}
+    end;
   FTab[FP] := UInt32(Minuend - Subtrahend);
+  {$IFDEF PRNG_TRACE}TraceValue('FTab[FP] := UInt32(Minuend - Subtrahend);', UInt64(FTab[FP]));{$ENDIF}
   Result := FTab[FP];
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FTab[FP];', UInt64(Result));{$ENDIF}
   FP := (FP + 1) mod LagR;
+  {$IFDEF PRNG_TRACE}TraceValue('FP := (FP + 1) mod LagR;', UInt64(FP));{$ENDIF}
   FQ := (FQ + 1) mod LagR;
+  {$IFDEF PRNG_TRACE}TraceValue('FQ := (FQ + 1) mod LagR;', UInt64(FQ));{$ENDIF}
 end;
 
 end.

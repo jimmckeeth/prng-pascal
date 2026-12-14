@@ -59,9 +59,13 @@ end;
 function TLaggedFibonacci.Next: UInt32;
 begin
   FTab[FP] := FTab[FP] + FTab[FQ];
+  {$IFDEF PRNG_TRACE}TraceValue('FTab[FP] := FTab[FP] + FTab[FQ];', UInt64(FTab[FP]));{$ENDIF}
   Result := FTab[FP];
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FTab[FP];', UInt64(Result));{$ENDIF}
   FP := (FP + 1) mod FK;
+  {$IFDEF PRNG_TRACE}TraceValue('FP := (FP + 1) mod FK;', UInt64(FP));{$ENDIF}
   FQ := (FQ + 1) mod FK;
+  {$IFDEF PRNG_TRACE}TraceValue('FQ := (FQ + 1) mod FK;', UInt64(FQ));{$ENDIF}
 end;
 
 end.

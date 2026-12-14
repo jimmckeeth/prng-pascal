@@ -114,7 +114,9 @@ end;
 function TBlumBlumShub.NextBit: Byte;
 begin
   FState := MulMod(FState, FState, FM);
+  {$IFDEF PRNG_TRACE}TraceValue('FState := MulMod(FState, FState, FM);', UInt64(FState));{$ENDIF}
   Result := FState and 1; // Parity is the least significant bit
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FState and 1;', UInt64(Result));{$ENDIF}
 end;
 
 end.

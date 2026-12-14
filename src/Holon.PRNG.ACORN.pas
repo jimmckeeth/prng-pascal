@@ -63,8 +63,12 @@ var
 begin
   // Both operands are below 2^60, so the sum cannot overflow before the mod.
   for m := 1 to FOrder do
-    FY[m] := (FY[m] + FY[m - 1]) mod AcornModulus;
+    begin
+      FY[m] := (FY[m] + FY[m - 1]) mod AcornModulus;
+      {$IFDEF PRNG_TRACE}TraceValue('FY[m] := (FY[m] + FY[m - 1]) mod AcornModulus;', UInt64(FY[m]));{$ENDIF}
+    end;
   Result := UInt32(FY[FOrder] shr 28); // top 32 of 60 bits
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FY[FOrder] shr 28);', UInt64(Result));{$ENDIF}
 end;
 
 end.

@@ -8,6 +8,10 @@ uses
   SysUtils, Classes, Holon.PRNG.Interfaces;
 
 type
+  // Optional observation of executed Object Pascal statements. Calls are compiled
+  // only with PRNG_TRACE; leave the event nil outside a step trace.
+  TPRNGTraceEvent = procedure(const ACode: string; AValue: UInt64) of object;
+
   { TCustomPRNG }
   // Base class for every generator in this library. Implements IPRNG via true
   // TInterfacedObject refcounting -- see Holon.PRNG.Interfaces and CLAUDE.md's
@@ -18,9 +22,13 @@ type
   // directly-constructed generator. Only Holon.PRNG.Provider-vended instances
   // are held as IPRNG, and those are never manually freed.
   TCustomPRNG = class(TInterfacedObject, IPRNG)
+  private
+    FOnTrace: TPRNGTraceEvent;
   protected
+    procedure TraceValue(const ACode: string; AValue: UInt64);
     procedure SetSeed(ASeed: UInt64); virtual; abstract;
   public
+    property OnTrace: TPRNGTraceEvent read FOnTrace write FOnTrace;
     procedure Randomize; virtual;
     function Next: UInt32; virtual; abstract;
   end;
@@ -67,6 +75,12 @@ var
 
 { TCustomPRNG }
 
+procedure TCustomPRNG.TraceValue(const ACode: string; AValue: UInt64);
+begin
+  if Assigned(FOnTrace) then
+    FOnTrace(ACode, AValue);
+end;
+
 procedure TCustomPRNG.Randomize;
 var
   LSeed: UInt64;
@@ -86,8 +100,12 @@ var
   i: Integer;
 begin
   Result := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := 0;', UInt64(Result));{$ENDIF}
   for i := 0 to 31 do
-    Result := Result or (UInt32(NextBit) shl i);
+    begin
+      Result := Result or (UInt32(NextBit) shl i);
+      {$IFDEF PRNG_TRACE}TraceValue('Result := Result or (UInt32(NextBit) shl i);', UInt64(Result));{$ENDIF}
+    end;
 end;
 
 { Primitives }

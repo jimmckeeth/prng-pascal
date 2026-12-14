@@ -57,11 +57,17 @@ var
 begin
   // Done in 64 bits so the carry out of 32 bits is observable.
   T := UInt64(FTab[FP]) + UInt64(FTab[FQ]) + FCarry;
+  {$IFDEF PRNG_TRACE}TraceValue('T := UInt64(FTab[FP]) + UInt64(FTab[FQ]) + FCarry;', UInt64(T));{$ENDIF}
   FCarry := UInt32(T shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('FCarry := UInt32(T shr 32);', UInt64(FCarry));{$ENDIF}
   FTab[FP] := UInt32(T);
+  {$IFDEF PRNG_TRACE}TraceValue('FTab[FP] := UInt32(T);', UInt64(FTab[FP]));{$ENDIF}
   Result := FTab[FP];
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FTab[FP];', UInt64(Result));{$ENDIF}
   FP := (FP + 1) mod LagR;
+  {$IFDEF PRNG_TRACE}TraceValue('FP := (FP + 1) mod LagR;', UInt64(FP));{$ENDIF}
   FQ := (FQ + 1) mod LagR;
+  {$IFDEF PRNG_TRACE}TraceValue('FQ := (FQ + 1) mod LagR;', UInt64(FQ));{$ENDIF}
 end;
 
 end.

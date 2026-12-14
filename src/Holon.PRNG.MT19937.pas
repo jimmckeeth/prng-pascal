@@ -59,11 +59,17 @@ begin
   for i := 0 to MTN - 1 do
   begin
     Y := (FMT[i] and UpperMask) or (FMT[(i + 1) mod MTN] and LowerMask);
+    {$IFDEF PRNG_TRACE}TraceValue('Y := (FMT[i] and UpperMask) or (FMT[(i + 1) mod MTN] and LowerMask);', UInt64(Y));{$ENDIF}
     FMT[i] := FMT[(i + MTM) mod MTN] xor (Y shr 1);
+    {$IFDEF PRNG_TRACE}TraceValue('FMT[i] := FMT[(i + MTM) mod MTN] xor (Y shr 1);', UInt64(FMT[i]));{$ENDIF}
     if (Y and 1) <> 0 then
-      FMT[i] := FMT[i] xor MatrixA;
+      begin
+        FMT[i] := FMT[i] xor MatrixA;
+        {$IFDEF PRNG_TRACE}TraceValue('FMT[i] := FMT[i] xor MatrixA;', UInt64(FMT[i]));{$ENDIF}
+      end;
   end;
   FIndex := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('FIndex := 0;', UInt64(FIndex));{$ENDIF}
 end;
 
 function TMersenneTwister.Next: UInt32;
@@ -73,14 +79,20 @@ begin
   if FIndex >= MTN then
     Twist;
   Y := FMT[FIndex];
+  {$IFDEF PRNG_TRACE}TraceValue('Y := FMT[FIndex];', UInt64(Y));{$ENDIF}
   Inc(FIndex);
 
   // Tempering: the raw recurrence is badly distributed in its low bits.
   Y := Y xor (Y shr 11);
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor (Y shr 11);', UInt64(Y));{$ENDIF}
   Y := Y xor ((Y shl 7) and UInt32($9D2C5680));
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor ((Y shl 7) and UInt32($9D2C5680));', UInt64(Y));{$ENDIF}
   Y := Y xor ((Y shl 15) and UInt32($EFC60000));
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor ((Y shl 15) and UInt32($EFC60000));', UInt64(Y));{$ENDIF}
   Y := Y xor (Y shr 18);
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor (Y shr 18);', UInt64(Y));{$ENDIF}
   Result := Y;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := Y;', UInt64(Result));{$ENDIF}
 end;
 
 end.

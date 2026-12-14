@@ -50,16 +50,23 @@ var
   S0, S1: UInt64;
 begin
   S0 := FS0;
+  {$IFDEF PRNG_TRACE}TraceValue('S0 := FS0;', UInt64(S0));{$ENDIF}
   S1 := FS1;
+  {$IFDEF PRNG_TRACE}TraceValue('S1 := FS1;', UInt64(S1));{$ENDIF}
   Result := S0 + S1;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := S0 + S1;', UInt64(Result));{$ENDIF}
   S1 := S1 xor S0;
+  {$IFDEF PRNG_TRACE}TraceValue('S1 := S1 xor S0;', UInt64(S1));{$ENDIF}
   FS0 := RotL64(S0, 24) xor S1 xor (S1 shl 16);
+  {$IFDEF PRNG_TRACE}TraceValue('FS0 := RotL64(S0, 24) xor S1 xor (S1 shl 16);', UInt64(FS0));{$ENDIF}
   FS1 := RotL64(S1, 37);
+  {$IFDEF PRNG_TRACE}TraceValue('FS1 := RotL64(S1, 37);', UInt64(FS1));{$ENDIF}
 end;
 
 function TXoroshiro128Plus.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.
