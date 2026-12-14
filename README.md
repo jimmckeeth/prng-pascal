@@ -6,10 +6,10 @@ A collection of **P**seudo**R**andom **N**umber **G**enerators (PRNG), a few **C
 * [**LOWDISCSEQ**.md](LOWDISCSEQ.md) describes the low discrepancy sequences - deterministic, index-driven, generators designed for even coverage rather than
   statistical randomness (similar but technically the opposite of a PRNG) found under `Holon.LowDiscSeq.*`.
 
-## Related Projects 
+## Related Projects
 
-- [**PCG Pascal**](https://github.com/jimmckeeth/pcg-pascal) - A full implementation of [PCG family](https://pcg-random.org/) Random Number Generators for in Object Pascal for Delphi and Free Pascal. If you want something beyond the `PCG32` implementation included locally, the full family is also available.  
-- [**DelphiCSPRNG**](https://github.com/jimmckeeth/DelphiCSPRNG) 🔒 - A cross-platform Cryptographically-Secure Random Number Generator (CSPRNG) for Delphi relying on native operating systems providers. 
+- [**PCG Pascal**](https://github.com/jimmckeeth/pcg-pascal) - A full implementation of [PCG family](https://pcg-random.org/) Random Number Generators for in Object Pascal for Delphi and Free Pascal. If you want something beyond the `PCG32` implementation included locally, the full family is also available.
+- [**DelphiCSPRNG**](https://github.com/jimmckeeth/DelphiCSPRNG) 🔒 - A cross-platform Cryptographically-Secure Random Number Generator (CSPRNG) for Delphi relying on native operating systems providers.
 
 ## Using a generator
 
@@ -123,11 +123,22 @@ to itself.
 
 [`bench/`](bench/README.md) holds `prng_bench`, which times every generator here
 against the compiler's built-in `Random` (and, with `BENCH_PCG_PASCAL` defined,
-against [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
+and optionally [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
+
+#### Delphi
+
+```dos
+rsvars.bat
+msbuild .\bench\prng_bench.dproj /t:Build /p:Config=Release /p:Platform=Win64
+.\out\Win64\Release\prng_bench.exe
+```
+
+#### FPC
 
 ```sh
 mkdir -p out/units
-fpc -O3 -Fu./src -FE./out -FU./out/units ./bench/prng_bench.dpr && ./out/prng_bench
+fpc -O3 -Fu./src -FE./out -FU./out/units ./bench/prng_bench.dpr
+./out/prng_bench
 ```
 
 Everything is built and tested in FPC 3.2.3 under Linux, and Delphi 13.2 under Win32, Win64, & Linux64.

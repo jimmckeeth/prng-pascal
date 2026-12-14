@@ -30,6 +30,7 @@ type
     CsvFile: string;
     JsonFile: string;
     MdFile: string;
+    Markdown: Boolean;      // --md: console output as Markdown
   end;
 
   { TConsoleListener }
@@ -38,6 +39,7 @@ type
   private
     FStep, FTotal: Integer;
     FQuiet: Boolean;
+    FToStdErr: Boolean;     // --md keeps stdout for the report
   public
     procedure Progress(Sender: TObject; AStep, ATotal: Integer;
       ASubject: TBenchSubject; AKind: TBenchKind);
@@ -58,7 +60,11 @@ begin
   if FQuiet then
     Exit;
   W := Length(IntToStr(FTotal));
-  Writeln(Format('[%*d/%d] %s', [W, FStep, FTotal, FormatResultLine(AResult)]));
+  if FToStdErr then
+    Writeln(ErrOutput, Format('[%*d/%d] %s', [W, FStep, FTotal,
+      FormatResultLine(AResult)]))
+  else
+    Writeln(Format('[%*d/%d] %s', [W, FStep, FTotal, FormatResultLine(AResult)]));
 end;
 
 procedure ShowHelp;
@@ -86,7 +92,10 @@ begin
   Writeln('      --sort ORDER      speed (default), catalog or name');
   Writeln('      --csv FILE        write every result as CSV');
   Writeln('      --json FILE       write results plus environment as JSON');
-  Writeln('      --md FILE         write a Markdown report');
+  Writeln('      --md              print the header and tables as Markdown (progress');
+  Writeln('                        goes to stderr, so "> results.md" captures a clean');
+  Writeln('                        report); also applies to --list');
+  Writeln('      --md-file FILE    write a Markdown report to FILE');
   Writeln('      --silent          no per-measurement lines, only the final tables');
   Writeln('  -h, --help            this text');
   Writeln;
@@ -192,6 +201,7 @@ begin
   Result.CsvFile := '';
   Result.JsonFile := '';
   Result.MdFile := '';
+  Result.Markdown := False;
 
   i := 1;
   while i <= ParamCount do
@@ -252,6 +262,8 @@ begin
     else if A = '--json' then
       Result.JsonFile := Value
     else if A = '--md' then
+      Result.Markdown := True
+    else if A = '--md-file' then
       Result.MdFile := Value
     else if A = '--silent' then
       Result.Quiet := True
@@ -283,11 +295,47 @@ begin
     ACatalog.SelectMatching(AOptions.Exclude[i], False);
 end;
 
+function SubjectKinds(S: TBenchSubject): string;
+var
+  K: TBenchKind;
+begin
+  Result := '';
+  for K := Low(TBenchKind) to High(TBenchKind) do
+    if S.Supports(K) then
+    begin
+      if Result <> '' then
+        Result := Result + ',';
+      Result := Result + BenchKindNames[K];
+    end;
+end;
+
+procedure ListSubjectsMarkdown(ACatalog: TBenchCatalog);
+var
+  i: Integer;
+  S: TBenchSubject;
+  Mark, Year: string;
+begin
+  Writeln('| Run | Group | Year | Generator | Measured | Kinds | Note |');
+  Writeln('|:-:|---|--:|---|---|---|---|');
+  for i := 0 to ACatalog.Count - 1 do
+  begin
+    S := ACatalog[i];
+    if S.Enabled then Mark := 'x' else Mark := '';
+    if S.Year > 0 then Year := IntToStr(S.Year) else Year := '';
+    Writeln('| ', Mark, ' | ', BenchGroupNames[S.Group], ' | ', Year, ' | ',
+      StringReplace(S.DisplayName, '|', '\|', [rfReplaceAll]), ' | `', S.Source,
+      '` | ', SubjectKinds(S), ' | ',
+      StringReplace(S.Note, '|', '\|', [rfReplaceAll]), ' |');
+  end;
+  Writeln;
+  Writeln(Format('%d of %d selected. `--all` selects every variant.',
+    [ACatalog.EnabledCount, ACatalog.Count]));
+end;
+
 procedure ListSubjects(ACatalog: TBenchCatalog);
 var
   i: Integer;
   S: TBenchSubject;
-  K: TBenchKind;
   Kinds, Mark, Year: string;
 begin
   Writeln(Format('%-3s %-10s %-4s  %-40s %-26s %s',
@@ -296,14 +344,7 @@ begin
   for i := 0 to ACatalog.Count - 1 do
   begin
     S := ACatalog[i];
-    Kinds := '';
-    for K := Low(TBenchKind) to High(TBenchKind) do
-      if S.Supports(K) then
-      begin
-        if Kinds <> '' then
-          Kinds := Kinds + ',';
-        Kinds := Kinds + BenchKindNames[K];
-      end;
+    Kinds := SubjectKinds(S);
     if S.Enabled then Mark := '[x]' else Mark := '[ ]';
     if S.Year > 0 then Year := IntToStr(S.Year) else Year := '';
     Writeln(Format('%-3s %-10s %-4s  %-40s %-26s %s', [Mark,
@@ -316,7 +357,7 @@ begin
     [ACatalog.EnabledCount, ACatalog.Count]));
 end;
 
-procedure SaveText(const AFileName, AText, AWhat: string);
+procedure SaveText(const AFileName, AText, AWhat: string; AToStdErr: Boolean);
 var
   L: TStringList;
 begin
@@ -329,7 +370,10 @@ begin
   finally
     L.Free;
   end;
-  Writeln(AWhat, ' written to ', AFileName);
+  if AToStdErr then
+    Writeln(ErrOutput, AWhat, ' written to ', AFileName)
+  else
+    Writeln(AWhat, ' written to ', AFileName);
 end;
 
 var
@@ -340,7 +384,7 @@ var
   Results: TBenchResultArray;
   Env: TBenchEnvironment;
   K: TBenchKind;
-  Table: string;
+  Table, Elapsed: string;
   Failures, i: Integer;
   T0: Int64;
 begin
@@ -353,7 +397,10 @@ begin
       ApplySelection(Catalog, Options);
       if Options.ListOnly then
       begin
-        ListSubjects(Catalog);
+        if Options.Markdown then
+          ListSubjectsMarkdown(Catalog)
+        else
+          ListSubjects(Catalog);
         Exit;
       end;
       if Catalog.EnabledCount = 0 then
@@ -363,43 +410,66 @@ begin
       Runner.OnProgress := Listener.Progress;
       Runner.OnResult := Listener.Result;
       Listener.FQuiet := Options.Quiet;
+      Listener.FToStdErr := Options.Markdown;
 
       Env := GetBenchEnvironment;
-      Writeln('PRNG benchmark');
-      Writeln(Env.Summary);
-      Writeln(DescribeSettings(Runner.Settings));
-      Writeln(Format('%d subjects, %d measurements', [Catalog.EnabledCount,
-        Runner.MeasurementCount]));
-      if Env.Optimization = 'off' then
-        Writeln('WARNING: built without optimization; figures are not representative.');
-      Writeln;
+      if Options.Markdown then
+      begin
+        // The header goes out with the tables at the end, as one Markdown
+        // document; meanwhile stderr shows what is running.
+        Writeln(ErrOutput, Format('Running %d subjects, %d measurements...',
+          [Catalog.EnabledCount, Runner.MeasurementCount]));
+      end
+      else
+      begin
+        Writeln('PRNG benchmark');
+        Writeln(Env.Summary);
+        Writeln(DescribeSettings(Runner.Settings));
+        Writeln(Format('%d subjects, %d measurements', [Catalog.EnabledCount,
+          Runner.MeasurementCount]));
+        if Env.Optimization = 'off' then
+          Writeln('WARNING: built without optimization; figures are not representative.');
+        Writeln;
+      end;
 
       T0 := TBenchClock.Ticks;
       Results := Runner.Run;
-
-      Writeln;
-      for K := Low(TBenchKind) to High(TBenchKind) do
-      begin
-        Table := FormatTable(Results, K, Options.Sort);
-        if Table <> '' then
-        begin
-          Write(Table);
-          Writeln;
-        end;
-      end;
+      Elapsed := FmtFloat(TBenchClock.TicksToSeconds(TBenchClock.Ticks - T0), 1);
 
       Failures := 0;
       for i := 0 to High(Results) do
         if not Results[i].Ok then
           Inc(Failures);
-      Writeln(Format('%d measurements in %s s, %d failed. (sink %x)',
-        [Length(Results), FmtFloat(TBenchClock.TicksToSeconds(TBenchClock.Ticks - T0), 1),
-         Failures, Runner.Sink and $FFFF]));
 
-      SaveText(Options.CsvFile, ResultsToCSV(Results), 'CSV');
-      SaveText(Options.JsonFile, ResultsToJSON(Results, Env, Runner.Settings), 'JSON');
+      if Options.Markdown then
+      begin
+        Write(ResultsToMarkdown(Results, Env, Runner.Settings, Options.Sort));
+        Writeln;
+        Writeln(Format('%d measurements in %s s, %d failed.',
+          [Length(Results), Elapsed, Failures]));
+      end
+      else
+      begin
+        Writeln;
+        for K := Low(TBenchKind) to High(TBenchKind) do
+        begin
+          Table := FormatTable(Results, K, Options.Sort);
+          if Table <> '' then
+          begin
+            Write(Table);
+            Writeln;
+          end;
+        end;
+        Writeln(Format('%d measurements in %s s, %d failed. (sink %x)',
+          [Length(Results), Elapsed, Failures, Runner.Sink and $FFFF]));
+      end;
+
+      SaveText(Options.CsvFile, ResultsToCSV(Results), 'CSV',
+        Options.Markdown);
+      SaveText(Options.JsonFile, ResultsToJSON(Results, Env, Runner.Settings), 'JSON',
+        Options.Markdown);
       SaveText(Options.MdFile, ResultsToMarkdown(Results, Env, Runner.Settings,
-        Options.Sort), 'Markdown');
+        Options.Sort), 'Markdown', Options.Markdown);
       if Failures > 0 then
         ExitCode := 1;
     finally

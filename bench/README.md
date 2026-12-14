@@ -47,16 +47,31 @@ calls, so the pair shows what the class wrapper costs.
 ```
 prng_bench                    # default selection, 5 samples x 100 ms
 prng_bench -q                 # quick: 3 x 20 ms
+prng_bench --thorough         # 9 x 250 ms, for numbers you intend to publish
 prng_bench --all              # every variant: all 22 LCG presets, xorshift 32/64/128, ...
 prng_bench -o lcg -k next32   # only matching subjects, only one kind
 prng_bench -l --all           # list what would run
-prng_bench --md r.md --csv r.csv --json r.json
+prng_bench --md > results.md  # the whole report as Markdown
+prng_bench --md-file r.md --csv r.csv --json r.json
 ```
 
 `--help` lists every option. The exit code is 0 on success, 1 if any
 measurement failed, 2 for a bad command line.
 
-### What is measured
+### Markdown output
+
+`--md` prints the report as Markdown instead of aligned text: an environment
+list, one table per kind with a Note column, a short legend, and the totals.
+Progress lines and "written to" notices go to stderr, so redirecting stdout
+captures a clean document that pastes straight into an issue or a README. With
+`--list`, `--md` renders the subject list as a table too.
+
+`--md-file FILE` writes the same report to a file and leaves the console output
+as it is; both can be combined with `--csv` and `--json`.
+
+## Reading the results
+
+### What one operation is
 
 | Kind | One operation |
 |---|---|
@@ -65,27 +80,94 @@ measurement failed, 2 for a bad command line.
 | `init` | construct + seed + first draw + free (for the RTL and pcg-pascal records: seed + first draw) |
 
 Every measurement is calibrated so one sample lasts about `--time` ms (the
-calibration doubles as warm-up), then timed `--samples` times. Tables show the
-**median** in ns per operation, the spread between samples (`+/-%`, relative
-standard deviation), throughput, and **vs RTL**: how many times faster than
-`Random(MaxInt)` the same kind of operation is (>1 is faster).
+calibration doubles as warm-up), then timed `--samples` times. Each output is
+folded into a checksum (the `sink` printed at the end) so the compiler cannot
+discard the loop.
 
-Things to keep in mind when reading the numbers:
+### The columns
 
-- **Baseline (counter)** is a `TCustomPRNG` that only increments. Its `next32`
-  figure is the cost of the harness loop plus one virtual call, the floor under
-  every `Holon.PRNG` entry.
-- The RTL `Random` is a different generator per compiler: a 32-bit LCG in Delphi,
-  MT19937 in FPC. Its `init` is nearly free in Delphi and rebuilds MT's 624-word
-  table in FPC.
+| Column | Meaning |
+|---|---|
+| `#` | rank in the current `--sort` order (fastest first by default) |
+| `Year` | year the algorithm was published, as in the main README |
+| `Group` | `Baseline`, `RTL` (the compiler's own `Random`), `Holon.PRNG` (this library) or `pcg-pascal` |
+| `ns/op` | **median** nanoseconds per operation across the samples. The median, not the mean, so one interrupted sample does not move it |
+| `+/-%` | relative standard deviation of the samples. Under ~5 is a steady measurement; above ~10 the samples disagreed (other load, CPU boost or thermal throttling), so rerun with `--thorough` before trusting small differences |
+| `M ops/s` | millions of operations per second, `1000 / ns/op` |
+| `MB/s` | bytes of output per second: 4 per `next32`, 8 per `next64`. Generators with fewer than 32 significant bits (middle-square, Lehmer, some LCG presets) are still counted as 4 |
+| `vs RTL` | how many times faster than `RTL Random (Integer)`, i.e. `Random(MaxInt)`, for the same kind. Above 1 is faster, below 1 slower; `0.5x` means twice as slow. `next64` has no RTL equivalent, so it compares against the RTL's 32-bit figure, which flatters the RTL: it delivers half the bits |
+
+### The yardsticks
+
+- **Baseline (counter)** is a `TCustomPRNG` whose `Next` only increments a
+  field. It produces no useful randomness; it exists to measure what every
+  library entry pays before doing any work: the timing loop, the virtual call
+  to `Next`, and folding the result into the checksum. Subtract its `ns/op`
+  from another entry's to estimate the generator's own cost. Its `init` row is
+  the cost of creating and freeing an object, which is the floor under every
+  library `init` figure. Nothing in the library can beat it on `next32`, and a
+  generator within a few tenths of a nanosecond of it is effectively free.
+- **RTL Random (Integer)** is `System.Random(MaxInt)` and is the reference for
+  `vs RTL`. It is a different generator per compiler: in Delphi a 32-bit LCG
+  (`RandSeed * $08088405 + 1`) reached through the `Random32Proc` hook, in FPC
+  MT19937. Its `init` row only assigns `RandSeed` in Delphi, so it is nearly
+  free; in FPC it rebuilds MT's 624-word table. Library `init` rows include an
+  object allocation that the RTL does not have, so compare those against the
+  baseline's `init`, not the RTL's.
+- **RTL Random (Float)** is `System.Random` returning a float in [0, 1), and
+  **RTL Random (Random32Proc)** (Delphi 10.3+) calls the raw 32-bit hook without
+  the range scaling. FPC builds show **RTL Random (Int64)** instead: two MT
+  draws per call.
+
+### Why Win32 and Win64 rank things differently
+
+The same program on the same CPU gives a different table per target. On a Ryzen
+5 3600 with Delphi 13, `next32`, median of 7 samples:
+
+| | Win32 | Win64 |
+|---|--:|--:|
+| Baseline (counter) | 2.1 ns | 2.1 ns |
+| RTL Random (Integer) | 3.0 ns | 3.2 ns |
+| RTL Random (Float) | 11.4 ns | 4.1 ns |
+| SplitMix | 9.0 ns | 3.1 ns |
+| Xoroshiro128+ | 8.5 ns | 3.4 ns |
+| LXM (L64X128Mix) | 17.6 ns | 4.5 ns |
+| Squares | 19.6 ns | 4.2 ns |
+| Middle-square (8 digits) | 163 ns | 21 ns |
+| Blum Blum Shub (64-bit M) | 13.7 us | 8.1 us |
+
+The RTL's `Random(MaxInt)` costs about the same on both targets: it is a 32-bit
+LCG, and in Delphi both targets reach it the same way (`Random`, then an
+indirect call through `Random32Proc`). What moves is the library. Most of its
+generators keep 64-bit state or multiply 64-bit values. 32-bit x86 has no 64-bit
+registers, so every `UInt64` add, shift and compare becomes a pair of 32-bit
+instructions, and every 64-bit multiply, divide and `mod` becomes a call into an
+RTL helper. On Win64 each is a single instruction. So on Win32 the RTL outranks
+most of the library, and on Win64 most of the library catches up with it or
+passes it, which is why the `vs RTL` column looks so different.
+
+The generators that still divide by a 64-bit value at run time (middle-square,
+and the LCG presets with a modulus that is not a power of two) take the worst
+Win32 penalty. Pure 32-bit generators (Mulberry32, xorshift32, JSF, KISS, MWC)
+gain little or nothing from Win64. `RTL Random (Float)` is its own case: Win32
+computes it in 80-bit x87 `Extended`, while on Win64 `Extended` is a `Double` in
+SSE registers.
+
+Repeated runs of unchanged code move by 10-30% on a busy machine, which is the
+size of most of the small differences in a default run. Use `--thorough` before
+reading anything into a gap smaller than that.
+
+### Other things to keep in mind
+
 - LFSR and Blum Blum Shub are bit generators: one `Next` is 32 steps. Blum Blum
   Shub with a modulus above 32 bits takes the shift-add `MulMod` path, which is
   why the `--all` list includes a 32-bit-modulus variant.
-- Middle-square, Lehmer and some LCG presets emit fewer than 32 significant bits;
-  MB/s counts 4 bytes per `next32` regardless. The `--md` report carries a note
-  column for these.
-- Close a noisy machine's other work, and prefer `--thorough` for numbers you
-  intend to publish; a `+/-%` above ~10 means the samples disagreed.
+- FPC and Delphi produce different machine code from the same source, and FPC's
+  `-O` level cannot be detected at run time (the report says `optimization
+  unknown`), so build with `-O3` and say so when you publish FPC numbers. A
+  Delphi build with optimization off prints a warning above the tables.
+- Close other work on the machine, and prefer `--thorough` for numbers you
+  intend to publish.
 
 ## Architecture (shared with the FireMonkey front end)
 

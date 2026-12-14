@@ -466,6 +466,9 @@ begin
   if AEnv.CPU.Features <> [] then
     Result := Result + '- CPU features: ' + AEnv.CPU.FeatureList + NL;
   Result := Result + '- ' + DescribeSettings(ASettings) + NL;
+  if AEnv.Optimization = 'off' then
+    Result := Result + NL + '> **Warning:** built without optimization; ' +
+      'figures are not representative.' + NL;
 
   for K := Low(TBenchKind) to High(TBenchKind) do
   begin
@@ -507,6 +510,12 @@ begin
       end;
     end;
   end;
+
+  Result := Result + NL +
+    '*ns/op* is the median of the samples; *+/-%* is their relative standard ' +
+    'deviation. *vs RTL* is how many times faster than the RTL `Random(MaxInt)` ' +
+    'a call is (>1 is faster). *Baseline (counter)* only increments, so its ' +
+    'figure is the harness overhead under every Holon.PRNG entry.' + NL;
 end;
 
 initialization
