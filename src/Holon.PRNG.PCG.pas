@@ -46,6 +46,7 @@ end;
 procedure TPCG32.Step;
 begin
   FState := UInt64(FState * PCG_MULTIPLIER_64 + FIncrement);
+  {$IFDEF PRNG_TRACE}TraceValue('FState := UInt64(FState * PCG_MULTIPLIER_64 + FIncrement);', UInt64(FState));{$ENDIF}
 end;
 
 procedure TPCG32.SetSeed(ASeed: UInt64);
@@ -68,6 +69,7 @@ var
   Shifted: UInt32;
 begin
   OldState := FState;
+  {$IFDEF PRNG_TRACE}TraceValue('OldState := FState;', UInt64(OldState));{$ENDIF}
   Step;
   // XSH: fold the top 32 bits down over the middle via xorshift, RR: rotate
   // by the top 5 bits of the (pre-step) state. Rot can legitimately be 0, so
@@ -75,8 +77,11 @@ begin
   // own PCG_RotR32 uses, rather than reusing Holon.PRNG.Core's RotL32, which
   // is undefined for a 0 shift.
   Rot := UInt32(OldState shr 59);
+  {$IFDEF PRNG_TRACE}TraceValue('Rot := UInt32(OldState shr 59);', UInt64(Rot));{$ENDIF}
   Shifted := UInt32(((OldState shr 18) xor OldState) shr 27);
+  {$IFDEF PRNG_TRACE}TraceValue('Shifted := UInt32(((OldState shr 18) xor OldState) shr 27);', UInt64(Shifted));{$ENDIF}
   Result := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));
+  {$IFDEF PRNG_TRACE}TraceValue('Result := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));', UInt64(Result));{$ENDIF}
 end;
 
 end.

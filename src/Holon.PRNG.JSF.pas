@@ -49,19 +49,33 @@ var
 begin
   // Locals, stored once at the end: Delphi does not keep fields in registers.
   A := FA;
+  {$IFDEF PRNG_TRACE}TraceValue('A := FA;', UInt64(A));{$ENDIF}
   B := FB;
+  {$IFDEF PRNG_TRACE}TraceValue('B := FB;', UInt64(B));{$ENDIF}
   C := FC;
+  {$IFDEF PRNG_TRACE}TraceValue('C := FC;', UInt64(C));{$ENDIF}
   D := FD;
+  {$IFDEF PRNG_TRACE}TraceValue('D := FD;', UInt64(D));{$ENDIF}
   E := A - RotL32(B, 27);
+  {$IFDEF PRNG_TRACE}TraceValue('E := A - RotL32(B, 27);', UInt64(E));{$ENDIF}
   A := B xor RotL32(C, 17);
+  {$IFDEF PRNG_TRACE}TraceValue('A := B xor RotL32(C, 17);', UInt64(A));{$ENDIF}
   B := C + D;
+  {$IFDEF PRNG_TRACE}TraceValue('B := C + D;', UInt64(B));{$ENDIF}
   C := D + E;
+  {$IFDEF PRNG_TRACE}TraceValue('C := D + E;', UInt64(C));{$ENDIF}
   D := E + A;
+  {$IFDEF PRNG_TRACE}TraceValue('D := E + A;', UInt64(D));{$ENDIF}
   FA := A;
+  {$IFDEF PRNG_TRACE}TraceValue('FA := A;', UInt64(FA));{$ENDIF}
   FB := B;
+  {$IFDEF PRNG_TRACE}TraceValue('FB := B;', UInt64(FB));{$ENDIF}
   FC := C;
+  {$IFDEF PRNG_TRACE}TraceValue('FC := C;', UInt64(FC));{$ENDIF}
   FD := D;
+  {$IFDEF PRNG_TRACE}TraceValue('FD := D;', UInt64(FD));{$ENDIF}
   Result := D;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := D;', UInt64(Result));{$ENDIF}
 end;
 
 end.

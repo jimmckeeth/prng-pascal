@@ -62,8 +62,11 @@ var
   Squared: UInt64;
 begin
   Squared := FState * FState;
+  {$IFDEF PRNG_TRACE}TraceValue('Squared := FState * FState;', UInt64(Squared));{$ENDIF}
   FState := (Squared div FDivisor) mod FModulo;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := (Squared div FDivisor) mod FModulo;', UInt64(FState));{$ENDIF}
   Result := UInt32(FState);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FState);', UInt64(Result));{$ENDIF}
 end;
 
 end.

@@ -58,18 +58,27 @@ var
   X, Y: UInt64;
 begin
   X := FS0;
+  {$IFDEF PRNG_TRACE}TraceValue('X := FS0;', UInt64(X));{$ENDIF}
   Y := FS1;
+  {$IFDEF PRNG_TRACE}TraceValue('Y := FS1;', UInt64(Y));{$ENDIF}
   FS0 := Y;
+  {$IFDEF PRNG_TRACE}TraceValue('FS0 := Y;', UInt64(FS0));{$ENDIF}
   X := X xor (X shl 23);   // a
+  {$IFDEF PRNG_TRACE}TraceValue('X := X xor (X shl 23);', UInt64(X));{$ENDIF}
   X := X xor (X shr 17);   // b
+  {$IFDEF PRNG_TRACE}TraceValue('X := X xor (X shr 17);', UInt64(X));{$ENDIF}
   X := X xor Y;            // c, reduced from x ^= y ^ (y >> 26)
+  {$IFDEF PRNG_TRACE}TraceValue('X := X xor Y;', UInt64(X));{$ENDIF}
   FS1 := X + Y;
+  {$IFDEF PRNG_TRACE}TraceValue('FS1 := X + Y;', UInt64(FS1));{$ENDIF}
   Result := X;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := X;', UInt64(Result));{$ENDIF}
 end;
 
 function TXorshiftRPlus.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.

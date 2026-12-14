@@ -1,0 +1,25 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{8FF4D3A8-9B49-453F-9CDA-A0B4FF57A98A}</ProjectGuid>
+    <MainSource>test_prng_trace.dpr</MainSource>
+    <Config Condition="'$(Config)'==''">Debug</Config>
+    <Platform Condition="'$(Platform)'==''">Win32</Platform>
+    <TargetedPlatforms>1</TargetedPlatforms>
+    <AppType>Console</AppType>
+    <FrameworkType>None</FrameworkType>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DCC_ExeOutput>..\out</DCC_ExeOutput>
+    <!-- Apart from the other tests: these units are compiled with PRNG_TRACE. -->
+    <DCC_DcuOutput>..\out\trace-dcu</DCC_DcuOutput>
+    <DCC_Define>PRNG_TRACE;$(DCC_Define)</DCC_Define>
+    <DCC_UnitSearchPath>..\samples\visualization;..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)">
+      <MainSource>MainSource</MainSource>
+    </DelphiCompile>
+  </ItemGroup>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>

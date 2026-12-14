@@ -62,11 +62,17 @@ var
 begin
   // Locals, stored once each: Delphi does not keep fields in registers.
   W := FW + FS;
+  {$IFDEF PRNG_TRACE}TraceValue('W := FW + FS;', UInt64(W));{$ENDIF}
   FW := W;
+  {$IFDEF PRNG_TRACE}TraceValue('FW := W;', UInt64(FW));{$ENDIF}
   X := FX * FX + W;
+  {$IFDEF PRNG_TRACE}TraceValue('X := FX * FX + W;', UInt64(X));{$ENDIF}
   X := (X shr 32) or (X shl 32);
+  {$IFDEF PRNG_TRACE}TraceValue('X := (X shr 32) or (X shl 32);', UInt64(X));{$ENDIF}
   FX := X;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := X;', UInt64(FX));{$ENDIF}
   Result := UInt32(X);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(X);', UInt64(Result));{$ENDIF}
 end;
 
 end.

@@ -60,8 +60,11 @@ var
   S: UInt32;
 begin
   S := FState;
+  {$IFDEF PRNG_TRACE}TraceValue('S := FState;', UInt64(S));{$ENDIF}
   Result := S and 1;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := S and 1;', UInt64(Result));{$ENDIF}
   FState := (S shr 1) xor (FPoly and UInt32(-Int32(S and 1)));
+  {$IFDEF PRNG_TRACE}TraceValue('FState := (S shr 1) xor (FPoly and UInt32(-Int32(S and 1)));', UInt64(FState));{$ENDIF}
 end;
 
 function TLFSR.Next: UInt32;
@@ -70,14 +73,20 @@ var
   i: Integer;
 begin
   S := FState;
+  {$IFDEF PRNG_TRACE}TraceValue('S := FState;', UInt64(S));{$ENDIF}
   P := FPoly;
+  {$IFDEF PRNG_TRACE}TraceValue('P := FPoly;', UInt64(P));{$ENDIF}
   Result := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := 0;', UInt64(Result));{$ENDIF}
   for i := 0 to 31 do
   begin
     Result := Result or ((S and 1) shl i);
+    {$IFDEF PRNG_TRACE}TraceValue('Result := Result or ((S and 1) shl i);', UInt64(Result));{$ENDIF}
     S := (S shr 1) xor (P and UInt32(-Int32(S and 1)));
+    {$IFDEF PRNG_TRACE}TraceValue('S := (S shr 1) xor (P and UInt32(-Int32(S and 1)));', UInt64(S));{$ENDIF}
   end;
   FState := S;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := S;', UInt64(FState));{$ENDIF}
 end;
 
 end.

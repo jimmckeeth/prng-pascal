@@ -69,12 +69,16 @@ begin
   // Both operands are below 2^60, so the sum cannot overflow before the mask.
   // Prev carries level m-1 in a register instead of re-reading the array.
   Prev := FY[0];
+  {$IFDEF PRNG_TRACE}TraceValue('Prev := FY[0];', UInt64(Prev));{$ENDIF}
   for m := 1 to FOrder do
   begin
     Prev := (FY[m] + Prev) and AcornMask;
+    {$IFDEF PRNG_TRACE}TraceValue('Prev := (FY[m] + Prev) and AcornMask;', UInt64(Prev));{$ENDIF}
     FY[m] := Prev;
+    {$IFDEF PRNG_TRACE}TraceValue('FY[m] := Prev;', UInt64(FY[m]));{$ENDIF}
   end;
   Result := UInt32(Prev shr 28); // top 32 of 60 bits; Prev is now FY[FOrder]
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Prev shr 28);', UInt64(Result));{$ENDIF}
 end;
 
 end.

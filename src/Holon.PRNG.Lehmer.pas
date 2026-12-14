@@ -59,11 +59,15 @@ begin
   // congruent to hi + lo, which is below 2M, so one subtraction finishes it. A
   // 64-bit division is tens of cycles, and a runtime-helper call on 32-bit x86.
   P := FA * FState;
+  {$IFDEF PRNG_TRACE}TraceValue('P := FA * FState;', UInt64(P));{$ENDIF}
   P := (P and MersennePrime31) + (P shr 31);
+  {$IFDEF PRNG_TRACE}TraceValue('P := (P and MersennePrime31) + (P shr 31);', UInt64(P));{$ENDIF}
   if P >= MersennePrime31 then
     Dec(P, MersennePrime31);
   FState := P;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := P;', UInt64(FState));{$ENDIF}
   Result := UInt32(P);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(P);', UInt64(Result));{$ENDIF}
 end;
 
 end.

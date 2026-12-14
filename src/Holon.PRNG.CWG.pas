@@ -61,18 +61,27 @@ var
 begin
   // Locals, stored once each: Delphi does not keep fields in registers.
   XOld := FX;
+  {$IFDEF PRNG_TRACE}TraceValue('XOld := FX;', UInt64(XOld));{$ENDIF}
   A := FA + XOld;
+  {$IFDEF PRNG_TRACE}TraceValue('A := FA + XOld;', UInt64(A));{$ENDIF}
   Weyl := FWeyl + FS;
+  {$IFDEF PRNG_TRACE}TraceValue('Weyl := FWeyl + FS;', UInt64(Weyl));{$ENDIF}
   X := ((XOld shr 1) * (A or 1)) xor Weyl;
+  {$IFDEF PRNG_TRACE}TraceValue('X := ((XOld shr 1) * (A or 1)) xor Weyl;', UInt64(X));{$ENDIF}
   FA := A;
+  {$IFDEF PRNG_TRACE}TraceValue('FA := A;', UInt64(FA));{$ENDIF}
   FWeyl := Weyl;
+  {$IFDEF PRNG_TRACE}TraceValue('FWeyl := Weyl;', UInt64(FWeyl));{$ENDIF}
   FX := X;
+  {$IFDEF PRNG_TRACE}TraceValue('FX := X;', UInt64(FX));{$ENDIF}
   Result := (A shr 48) xor X;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := (A shr 48) xor X;', UInt64(Result));{$ENDIF}
 end;
 
 function TCollatzWeyl.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.

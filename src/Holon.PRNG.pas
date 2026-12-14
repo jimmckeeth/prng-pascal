@@ -5,21 +5,30 @@ interface
 {$I Holon.PRNG.inc}
 
 uses
-  SysUtils, Classes;
+  SysUtils, Classes, Holon.PRNG.Interfaces;
 
 type
+  // Optional observation of executed Object Pascal statements. Calls are compiled
+  // only with PRNG_TRACE; leave the event nil outside a step trace.
+  TPRNGTraceEvent = procedure(const ACode: string; AValue: UInt64) of object;
+
   { TCustomPRNG }
-  // Base class for every generator in this library.
-  //
-  // Lifetime is manual and explicit: whoever calls Create owns the instance
-  // and frees it, or hands ownership to SetDefaultPRNG. There is deliberately
-  // no reference counting, so an instance can never be released out from under
-  // a caller that still holds it, and a generator can be passed around as a
-  // plain object without a second ownership model shadowing the first.
-  TCustomPRNG = class
+  // Base class for every generator in this library. Implements IPRNG via true
+  // TInterfacedObject refcounting -- see Holon.PRNG.Interfaces and CLAUDE.md's
+  // Architecture section for why that's safe alongside the manual lifetime
+  // below: whoever calls Create still owns the instance and frees it (or hands
+  // ownership to SetDefaultPRNG) as long as it's never also assigned to an
+  // interface-typed variable, which is what keeps the refcount inert for every
+  // directly-constructed generator. Only Holon.PRNG.Provider-vended instances
+  // are held as IPRNG, and those are never manually freed.
+  TCustomPRNG = class(TInterfacedObject, IPRNG)
+  private
+    FOnTrace: TPRNGTraceEvent;
   protected
+    procedure TraceValue(const ACode: string; AValue: UInt64);
     procedure SetSeed(ASeed: UInt64); virtual; abstract;
   public
+    property OnTrace: TPRNGTraceEvent read FOnTrace write FOnTrace;
     procedure Randomize; virtual;
     function Next: UInt32; virtual; abstract;
   end;
@@ -35,12 +44,12 @@ type
 
 // The generator backing the global Randomize and RandomNumber, or nil when the
 // host application has not installed one.
-function DefaultPRNG: TCustomPRNG;
+function DefaultPRNG: IPRNG;
 
-// Installs APRNG as the default generator, freeing the previously installed one
-// if it was owned. Ownership of APRNG transfers unless AOwnsInstance is False,
-// which lets a caller install a generator whose lifetime it manages itself.
-procedure SetDefaultPRNG(APRNG: TCustomPRNG; AOwnsInstance: Boolean = True);
+// Installs APRNG as the default generator. Lifetime is interface-managed: the
+// previously installed generator (if any) is released as soon as nothing else
+// references it, with no separate ownership flag to get wrong.
+procedure SetDefaultPRNG(APRNG: IPRNG);
 
 procedure Randomize;
 function RandomNumber: UInt32;
@@ -64,10 +73,15 @@ function SeedStep32(var AState: UInt32): UInt32;
 implementation
 
 var
-  GDefaultPRNG: TCustomPRNG = nil;
-  GOwnsDefault: Boolean = False;
+  GDefaultPRNG: IPRNG = nil;
 
 { TCustomPRNG }
+
+procedure TCustomPRNG.TraceValue(const ACode: string; AValue: UInt64);
+begin
+  if Assigned(FOnTrace) then
+    FOnTrace(ACode, AValue);
+end;
 
 procedure TCustomPRNG.Randomize;
 var
@@ -88,8 +102,12 @@ var
   i: Integer;
 begin
   Result := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := 0;', UInt64(Result));{$ENDIF}
   for i := 0 to 31 do
-    Result := Result or (UInt32(NextBit) shl i);
+    begin
+      Result := Result or (UInt32(NextBit) shl i);
+      {$IFDEF PRNG_TRACE}TraceValue('Result := Result or (UInt32(NextBit) shl i);', UInt64(Result));{$ENDIF}
+    end;
 end;
 
 { Primitives }
@@ -131,20 +149,14 @@ end;
 
 { Global Functions }
 
-function DefaultPRNG: TCustomPRNG;
+function DefaultPRNG: IPRNG;
 begin
   Result := GDefaultPRNG;
 end;
 
-procedure SetDefaultPRNG(APRNG: TCustomPRNG; AOwnsInstance: Boolean);
+procedure SetDefaultPRNG(APRNG: IPRNG);
 begin
-  // Re-installing the current generator must not free it out from under itself.
-  if APRNG = GDefaultPRNG then
-    Exit;
-  if GOwnsDefault then
-    GDefaultPRNG.Free;
   GDefaultPRNG := APRNG;
-  GOwnsDefault := AOwnsInstance and Assigned(APRNG);
 end;
 
 procedure Randomize;

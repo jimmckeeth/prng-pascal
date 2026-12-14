@@ -65,16 +65,23 @@ begin
   for i := 0 to MTN - MTM - 1 do
   begin
     Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);
+    {$IFDEF PRNG_TRACE}TraceValue('Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);', UInt64(Y));{$ENDIF}
     FMT[i] := FMT[i + MTM] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
+    {$IFDEF PRNG_TRACE}TraceValue('FMT[i] := FMT[i + MTM] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));', UInt64(FMT[i]));{$ENDIF}
   end;
   for i := MTN - MTM to MTN - 2 do
   begin
     Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);
+    {$IFDEF PRNG_TRACE}TraceValue('Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);', UInt64(Y));{$ENDIF}
     FMT[i] := FMT[i + MTM - MTN] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
+    {$IFDEF PRNG_TRACE}TraceValue('FMT[i] := FMT[i + MTM - MTN] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));', UInt64(FMT[i]));{$ENDIF}
   end;
   Y := (FMT[MTN - 1] and UpperMask) or (FMT[0] and LowerMask);
+  {$IFDEF PRNG_TRACE}TraceValue('Y := (FMT[MTN - 1] and UpperMask) or (FMT[0] and LowerMask);', UInt64(Y));{$ENDIF}
   FMT[MTN - 1] := FMT[MTM - 1] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
+  {$IFDEF PRNG_TRACE}TraceValue('FMT[MTN - 1] := FMT[MTM - 1] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));', UInt64(FMT[MTN - 1]));{$ENDIF}
   FIndex := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('FIndex := 0;', UInt64(FIndex));{$ENDIF}
 end;
 
 function TMersenneTwister.Next: UInt32;
@@ -84,14 +91,20 @@ begin
   if FIndex >= MTN then
     Twist;
   Y := FMT[FIndex];
+  {$IFDEF PRNG_TRACE}TraceValue('Y := FMT[FIndex];', UInt64(Y));{$ENDIF}
   Inc(FIndex);
 
   // Tempering: the raw recurrence is badly distributed in its low bits.
   Y := Y xor (Y shr 11);
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor (Y shr 11);', UInt64(Y));{$ENDIF}
   Y := Y xor ((Y shl 7) and UInt32($9D2C5680));
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor ((Y shl 7) and UInt32($9D2C5680));', UInt64(Y));{$ENDIF}
   Y := Y xor ((Y shl 15) and UInt32($EFC60000));
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor ((Y shl 15) and UInt32($EFC60000));', UInt64(Y));{$ENDIF}
   Y := Y xor (Y shr 18);
+  {$IFDEF PRNG_TRACE}TraceValue('Y := Y xor (Y shr 18);', UInt64(Y));{$ENDIF}
   Result := Y;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := Y;', UInt64(Result));{$ENDIF}
 end;
 
 end.

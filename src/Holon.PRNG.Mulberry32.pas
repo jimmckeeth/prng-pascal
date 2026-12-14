@@ -41,10 +41,15 @@ var
   Z: UInt32;
 begin
   Z := FState + UInt32($6D2B79F5);
+  {$IFDEF PRNG_TRACE}TraceValue('Z := FState + UInt32($6D2B79F5);', UInt64(Z));{$ENDIF}
   FState := Z;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := Z;', UInt64(FState));{$ENDIF}
   Z := (Z xor (Z shr 15)) * (Z or 1);
+  {$IFDEF PRNG_TRACE}TraceValue('Z := (Z xor (Z shr 15)) * (Z or 1);', UInt64(Z));{$ENDIF}
   Z := Z xor (Z + (Z xor (Z shr 7)) * (Z or 61));
+  {$IFDEF PRNG_TRACE}TraceValue('Z := Z xor (Z + (Z xor (Z shr 7)) * (Z or 61));', UInt64(Z));{$ENDIF}
   Result := Z xor (Z shr 14);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := Z xor (Z shr 14);', UInt64(Result));{$ENDIF}
 end;
 
 end.

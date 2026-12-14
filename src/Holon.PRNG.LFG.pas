@@ -61,19 +61,31 @@ var
   P, Q: Integer;
 begin
   P := FP;
+  {$IFDEF PRNG_TRACE}TraceValue('P := FP;', UInt64(P));{$ENDIF}
   Q := FQ;
+  {$IFDEF PRNG_TRACE}TraceValue('Q := FQ;', UInt64(Q));{$ENDIF}
   Result := FTab[P] + FTab[Q];
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FTab[P] + FTab[Q];', UInt64(Result));{$ENDIF}
   FTab[P] := Result;
+  {$IFDEF PRNG_TRACE}TraceValue('FTab[P] := Result;', UInt64(FTab[P]));{$ENDIF}
   // Wrap by compare rather than "mod FK": FK is a field, so the mod would be a
   // real division, two per call.
   Inc(P);
   if P = FK then
+  begin
     P := 0;
+    {$IFDEF PRNG_TRACE}TraceValue('P := 0;', UInt64(P));{$ENDIF}
+  end;
   Inc(Q);
   if Q = FK then
+  begin
     Q := 0;
+    {$IFDEF PRNG_TRACE}TraceValue('Q := 0;', UInt64(Q));{$ENDIF}
+  end;
   FP := P;
+  {$IFDEF PRNG_TRACE}TraceValue('FP := P;', UInt64(FP));{$ENDIF}
   FQ := Q;
+  {$IFDEF PRNG_TRACE}TraceValue('FQ := Q;', UInt64(FQ));{$ENDIF}
 end;
 
 end.

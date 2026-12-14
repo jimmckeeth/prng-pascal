@@ -33,7 +33,11 @@ uses
   Holon.PRNG.MSWS in '../src/Holon.PRNG.MSWS.pas',
   Holon.PRNG.RCB in '../src/Holon.PRNG.RCB.pas',
   Holon.PRNG.LXM in '../src/Holon.PRNG.LXM.pas',
-  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas';
+  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas',
+  Holon.CSPRNG.Core in '../src/Holon.CSPRNG.Core.pas',
+  Holon.CSPRNG.ISAAC in '../src/Holon.CSPRNG.ISAAC.pas',
+  Holon.PRNG.Interfaces in '../src/Holon.PRNG.Interfaces.pas',
+  Holon.PRNG.Provider in '../src/Holon.PRNG.Provider.pas';
 
 const
   Seed = 12345;
@@ -51,6 +55,23 @@ begin
     Writeln(Format('%4d  %-22s %s', [AYear, AName, Line]));
   finally
     APRNG.Free;
+  end;
+end;
+
+// The cryptographic generators are a sibling hierarchy, not TCustomPRNG
+// descendants, so they get their own Show.
+procedure ShowC(AYear: Integer; const AName: string; ACSPRNG: TCustomCSPRNG);
+var
+  i: Integer;
+  Line: string;
+begin
+  try
+    Line := '';
+    for i := 1 to 5 do
+      Line := Line + Format('%11u ', [ACSPRNG.Next]);
+    Writeln(Format('%4d  %-22s %s', [AYear, AName, Line]));
+  finally
+    ACSPRNG.Free;
   end;
 end;
 
@@ -74,6 +95,8 @@ begin
   Show(1991, 'Subtract-w-borrow', TSubtractWithBorrow.Create(Seed));
   Show(1993, 'KISS',              TKISS.Create(Seed));
   Show(1994, 'Multiply-w-carry',  TMultiplyWithCarry.Create(Seed));
+  ShowC(1996, 'ISAAC',            TISAAC.Create(UInt64(Seed)));
+  ShowC(1996, 'ISAAC-64',         TISAAC64.Create(UInt64(Seed)));
   Show(1997, 'CMWC',              TComplementaryMWC.Create(Seed));
   Show(1998, 'Mersenne Twister',  TMersenneTwister.Create(Seed));
   Show(2003, 'Xorshift',          TXorshift.Create(Seed));
@@ -99,6 +122,16 @@ begin
   // The global functions run on whichever generator the application installs.
   Writeln('Global RandomNumber, backed by Xoroshiro128+:');
   SetDefaultPRNG(TXoroshiro128Plus.Create(Seed));
+  Write('  ');
+  for i := 1 to 5 do
+    Write(Format('%11u ', [RandomNumber]));
+  Writeln;
+  Writeln;
+
+  // Holon.PRNG.Provider builds a generator by name instead of by unit/class,
+  // handing back IPRNG -- no .Free anywhere, lifetime is refcount-managed.
+  Writeln('Via the provider, by name (''xoroshiro128plus''):');
+  SetDefaultPRNG(CreatePRNG('xoroshiro128plus', Seed, 0));
   Write('  ');
   for i := 1 to 5 do
     Write(Format('%11u ', [RandomNumber]));

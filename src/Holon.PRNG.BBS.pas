@@ -127,7 +127,9 @@ end;
 function TBlumBlumShub.NextBit: Byte;
 begin
   FState := MulMod(FState, FState, FM);
+  {$IFDEF PRNG_TRACE}TraceValue('FState := MulMod(FState, FState, FM);', UInt64(FState));{$ENDIF}
   Result := FState and 1; // Parity is the least significant bit
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FState and 1;', UInt64(Result));{$ENDIF}
 end;
 
 function TBlumBlumShub.Next: UInt32;
@@ -136,13 +138,18 @@ var
   i: Integer;
 begin
   S := FState;
+  {$IFDEF PRNG_TRACE}TraceValue('S := FState;', UInt64(S));{$ENDIF}
   Result := 0;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := 0;', UInt64(Result));{$ENDIF}
   for i := 0 to 31 do
   begin
     S := MulMod(S, S, FM);
+    {$IFDEF PRNG_TRACE}TraceValue('S := MulMod(S, S, FM);', UInt64(S));{$ENDIF}
     Result := Result or (UInt32(S and 1) shl i);
+    {$IFDEF PRNG_TRACE}TraceValue('Result := Result or (UInt32(S and 1) shl i);', UInt64(Result));{$ENDIF}
   end;
   FState := S;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := S;', UInt64(FState));{$ENDIF}
 end;
 
 end.

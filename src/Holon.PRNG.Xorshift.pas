@@ -80,30 +80,50 @@ begin
     0:
       begin
         X32 := FX32;
+        {$IFDEF PRNG_TRACE}TraceValue('X32 := FX32;', UInt64(X32));{$ENDIF}
         X32 := X32 xor (X32 shl 13);
+        {$IFDEF PRNG_TRACE}TraceValue('X32 := X32 xor (X32 shl 13);', UInt64(X32));{$ENDIF}
         X32 := X32 xor (X32 shr 17);
+        {$IFDEF PRNG_TRACE}TraceValue('X32 := X32 xor (X32 shr 17);', UInt64(X32));{$ENDIF}
         X32 := X32 xor (X32 shl 5);
+        {$IFDEF PRNG_TRACE}TraceValue('X32 := X32 xor (X32 shl 5);', UInt64(X32));{$ENDIF}
         FX32 := X32;
+        {$IFDEF PRNG_TRACE}TraceValue('FX32 := X32;', UInt64(FX32));{$ENDIF}
         Result := X32;
+        {$IFDEF PRNG_TRACE}TraceValue('Result := X32;', UInt64(Result));{$ENDIF}
       end;
     1:
       begin
         X64 := FX64;
+        {$IFDEF PRNG_TRACE}TraceValue('X64 := FX64;', UInt64(X64));{$ENDIF}
         X64 := X64 xor (X64 shl 13);
+        {$IFDEF PRNG_TRACE}TraceValue('X64 := X64 xor (X64 shl 13);', UInt64(X64));{$ENDIF}
         X64 := X64 xor (X64 shr 7);
+        {$IFDEF PRNG_TRACE}TraceValue('X64 := X64 xor (X64 shr 7);', UInt64(X64));{$ENDIF}
         X64 := X64 xor (X64 shl 17);
+        {$IFDEF PRNG_TRACE}TraceValue('X64 := X64 xor (X64 shl 17);', UInt64(X64));{$ENDIF}
         FX64 := X64;
+        {$IFDEF PRNG_TRACE}TraceValue('FX64 := X64;', UInt64(FX64));{$ENDIF}
         Result := UInt32(X64 shr 32);
+        {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(X64 shr 32);', UInt64(Result));{$ENDIF}
       end;
   else
     T := FS[0] xor (FS[0] shl 11);
+    {$IFDEF PRNG_TRACE}TraceValue('T := FS[0] xor (FS[0] shl 11);', UInt64(T));{$ENDIF}
     X32 := FS[3];
+    {$IFDEF PRNG_TRACE}TraceValue('X32 := FS[3];', UInt64(X32));{$ENDIF}
     FS[0] := FS[1];
+    {$IFDEF PRNG_TRACE}TraceValue('FS[0] := FS[1];', UInt64(FS[0]));{$ENDIF}
     FS[1] := FS[2];
+    {$IFDEF PRNG_TRACE}TraceValue('FS[1] := FS[2];', UInt64(FS[1]));{$ENDIF}
     FS[2] := X32;
+    {$IFDEF PRNG_TRACE}TraceValue('FS[2] := X32;', UInt64(FS[2]));{$ENDIF}
     X32 := X32 xor (X32 shr 19) xor T xor (T shr 8);
+    {$IFDEF PRNG_TRACE}TraceValue('X32 := X32 xor (X32 shr 19) xor T xor (T shr 8);', UInt64(X32));{$ENDIF}
     FS[3] := X32;
+    {$IFDEF PRNG_TRACE}TraceValue('FS[3] := X32;', UInt64(FS[3]));{$ENDIF}
     Result := X32;
+    {$IFDEF PRNG_TRACE}TraceValue('Result := X32;', UInt64(Result));{$ENDIF}
   end;
 end;
 

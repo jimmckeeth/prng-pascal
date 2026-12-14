@@ -1,0 +1,24 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{7A5C8CD4-1A99-495A-A583-928A88F94BB3}</ProjectGuid>
+    <MainSource>PRNGVisualizer.dpr</MainSource>
+    <Config Condition="'$(Config)'==''">Debug</Config>
+    <Platform Condition="'$(Platform)'==''">Win32</Platform>
+    <TargetedPlatforms>1</TargetedPlatforms>
+    <AppType>Application</AppType>
+    <FrameworkType>FMX</FrameworkType>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DCC_ExeOutput>..\..\out\visualization\$(Platform)\$(Config)</DCC_ExeOutput>
+    <DCC_DcuOutput>..\..\out\visualization\$(Platform)\$(Config)</DCC_DcuOutput>
+    <DCC_UnitSearchPath>..\..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_Define>PRNG_TRACE;$(DCC_Define)</DCC_Define>
+    <DCC_Namespace>FMX;System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)">
+      <MainSource>MainSource</MainSource>
+    </DelphiCompile>
+  </ItemGroup>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>

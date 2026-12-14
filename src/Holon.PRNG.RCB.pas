@@ -109,11 +109,17 @@ begin
   // Both choices flip against the previous pass's choice, so successive passes
   // never repeat the same shift pattern.
   Left := GetBit32(FVal, (BitPosLeft + ABitPos) and 31) xor GetBit8(FFlags, 1) xor 1;
+  {$IFDEF PRNG_TRACE}TraceValue('Left := GetBit32(FVal, (BitPosLeft + ABitPos) and 31) xor GetBit8(FFlags, 1) xor 1;', UInt64(Left));{$ENDIF}
   StartBit := GetBit32(FVal, (BitPosStart + ABitPos) and 31) xor GetBit8(FFlags, 0) xor 1;
+  {$IFDEF PRNG_TRACE}TraceValue('StartBit := GetBit32(FVal, (BitPosStart + ABitPos) and 31) xor GetBit8(FFlags, 0) xor 1;', UInt64(StartBit));{$ENDIF}
   FFlags := SetBit8(FFlags, 1, Left);
+  {$IFDEF PRNG_TRACE}TraceValue('FFlags := SetBit8(FFlags, 1, Left);', UInt64(FFlags));{$ENDIF}
   FFlags := SetBit8(FFlags, 0, StartBit);
+  {$IFDEF PRNG_TRACE}TraceValue('FFlags := SetBit8(FFlags, 0, StartBit);', UInt64(FFlags));{$ENDIF}
   FLast := ShiftStep(AInVal, Left, StartBit) xor not FLast;
+  {$IFDEF PRNG_TRACE}TraceValue('FLast := ShiftStep(AInVal, Left, StartBit) xor not FLast;', UInt64(FLast));{$ENDIF}
   Result := FLast;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FLast;', UInt64(Result));{$ENDIF}
 end;
 
 function TRandomCycleBit.Combine(ACount: UInt32): UInt32;
@@ -122,10 +128,15 @@ var
 begin
   // Order fixed left to right; see the class comment.
   P0 := Pass(FVal, 0);
+  {$IFDEF PRNG_TRACE}TraceValue('P0 := Pass(FVal, 0);', UInt64(P0));{$ENDIF}
   P1 := Pass(ACount, 1);
+  {$IFDEF PRNG_TRACE}TraceValue('P1 := Pass(ACount, 1);', UInt64(P1));{$ENDIF}
   P2 := Pass(FVal, 2);
+  {$IFDEF PRNG_TRACE}TraceValue('P2 := Pass(FVal, 2);', UInt64(P2));{$ENDIF}
   FVal := ((P0 shl 1) * (P1 shl 1)) xor P2;
+  {$IFDEF PRNG_TRACE}TraceValue('FVal := ((P0 shl 1) * (P1 shl 1)) xor P2;', UInt64(FVal));{$ENDIF}
   Result := FVal;
+  {$IFDEF PRNG_TRACE}TraceValue('Result := FVal;', UInt64(Result));{$ENDIF}
 end;
 
 function TRandomCycleBit.Next: UInt32;
@@ -137,17 +148,21 @@ begin
   WasGood := FCount <> High(UInt32);
   Inc(FCount);
   TmpCount := FCount;
+  {$IFDEF PRNG_TRACE}TraceValue('TmpCount := FCount;', UInt64(TmpCount));{$ENDIF}
   if TmpCount = 0 then
     Inc(TmpCount);
   Result := Combine(TmpCount);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := Combine(TmpCount);', UInt64(Result));{$ENDIF}
 
   // Only reachable once the counter has wrapped all the way round.
   if (not WasGood) and FReseeds then
   begin
     Inc(TmpCount);
     A := Combine(TmpCount);
+    {$IFDEF PRNG_TRACE}TraceValue('A := Combine(TmpCount);', UInt64(A));{$ENDIF}
     Inc(TmpCount);
     B := Combine(TmpCount);
+    {$IFDEF PRNG_TRACE}TraceValue('B := Combine(TmpCount);', UInt64(B));{$ENDIF}
     Reseed(A, B);
   end;
 end;

@@ -57,15 +57,21 @@ var
   Z: UInt64;
 begin
   Z := FState + FGamma;
+  {$IFDEF PRNG_TRACE}TraceValue('Z := FState + FGamma;', UInt64(Z));{$ENDIF}
   FState := Z;
+  {$IFDEF PRNG_TRACE}TraceValue('FState := Z;', UInt64(FState));{$ENDIF}
   Z := (Z xor (Z shr 30)) * UInt64($BF58476D1CE4E5B9);
+  {$IFDEF PRNG_TRACE}TraceValue('Z := (Z xor (Z shr 30)) * UInt64($BF58476D1CE4E5B9);', UInt64(Z));{$ENDIF}
   Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);
+  {$IFDEF PRNG_TRACE}TraceValue('Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);', UInt64(Z));{$ENDIF}
   Result := Z xor (Z shr 31);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := Z xor (Z shr 31);', UInt64(Result));{$ENDIF}
 end;
 
 function TSplitMix64.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.

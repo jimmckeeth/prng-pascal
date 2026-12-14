@@ -94,21 +94,31 @@ begin
   // The result comes from the state as it stands, before either subgenerator
   // advances, which is what lets the two updates overlap with it.
   Result := MixLea64(FS + FX0);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := MixLea64(FS + FX0);', UInt64(Result));{$ENDIF}
 
   FS := LxmM * FS + FA;
+  {$IFDEF PRNG_TRACE}TraceValue('FS := LxmM * FS + FA;', UInt64(FS));{$ENDIF}
 
   Q0 := FX0;
+  {$IFDEF PRNG_TRACE}TraceValue('Q0 := FX0;', UInt64(Q0));{$ENDIF}
   Q1 := FX1;
+  {$IFDEF PRNG_TRACE}TraceValue('Q1 := FX1;', UInt64(Q1));{$ENDIF}
   Q1 := Q1 xor Q0;
+  {$IFDEF PRNG_TRACE}TraceValue('Q1 := Q1 xor Q0;', UInt64(Q1));{$ENDIF}
   Q0 := RotL64(Q0, 24) xor Q1 xor (Q1 shl 16);
+  {$IFDEF PRNG_TRACE}TraceValue('Q0 := RotL64(Q0, 24) xor Q1 xor (Q1 shl 16);', UInt64(Q0));{$ENDIF}
   Q1 := RotL64(Q1, 37);
+  {$IFDEF PRNG_TRACE}TraceValue('Q1 := RotL64(Q1, 37);', UInt64(Q1));{$ENDIF}
   FX0 := Q0;
+  {$IFDEF PRNG_TRACE}TraceValue('FX0 := Q0;', UInt64(FX0));{$ENDIF}
   FX1 := Q1;
+  {$IFDEF PRNG_TRACE}TraceValue('FX1 := Q1;', UInt64(FX1));{$ENDIF}
 end;
 
 function TLXM.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
+  {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
 end;
 
 end.
