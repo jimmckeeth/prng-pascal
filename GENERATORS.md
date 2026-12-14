@@ -337,10 +337,13 @@ Fixture rows are generated from that binary.
 carry (or borrow) out of one step fed into the next: lags r = 24, s = 10, base
 2³². SWB is the basis of RANLUX, widely used in particle physics.
 
-Both are done in 64-bit arithmetic so the carry out of 32 bits is observable;
-SWB widens before comparing so the borrow is decided without wrapping.
+Both are done in 32-bit arithmetic, with the carry or borrow detected by
+comparison rather than by widening to 64 bits. Each has an equality case (the two
+words sum to 2³²−1 with a carry coming in, or are equal with a borrow coming in)
+that a random stream meets about once in 2³² steps.
 
-*Validation:* second implementation, statistical checks.
+*Validation:* second implementation, statistical checks. Two rows in each fixture
+use seeds found by search that reach the equality case within 26 steps.
 
 ## KISS
 

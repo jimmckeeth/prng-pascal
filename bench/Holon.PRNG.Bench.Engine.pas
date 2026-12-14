@@ -354,11 +354,15 @@ begin
             R.Variant := S.Variant;
             R.DisplayName := S.DisplayName;
             R.Source := S.Source;
+            R.Note := S.Note;
             R.Group := S.Group;
+            R.Canonical := S.Canonical;
             R.Kind := K;
             R.Error := E.ClassName + ': ' + E.Message;
             Result[Found] := R;
             Inc(Found);
+            if Assigned(FOnProgress) then
+              FOnProgress(Self, Step, Total, S, K);
             if Assigned(FOnResult) then
               FOnResult(Self, R);
           end;

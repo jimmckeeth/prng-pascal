@@ -149,11 +149,18 @@ MSVC's `rand()`, the ANSI C LCG, and MT19937 seeded with 5489 — those sequence
 are the fixture rows, so the suite is anchored to the literature rather than only
 to itself.
 
+Beyond the fixtures, `test_prng_streams` compares long output streams with digests
+taken before the generators were optimized, `test_prng_optimizations` replays the
+original arithmetic next to the optimized code, `test_prng_provider` checks the
+name-keyed registry, and `test_prng_bench` (add `-Fu./bench`) covers the benchmark
+units. `test_prng_trace` needs `-dPRNG_TRACE` and a unit folder of its own; see
+[`samples/visualization/`](samples/visualization/README.md).
+
 ### Benchmark
 
-[`bench/`](bench/README.md) holds `prng_bench`, which times every generator here
-against the compiler's built-in `Random` (and, with `BENCH_PCG_PASCAL` defined,
-and optionally [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
+[`bench/`](bench/README.md) holds `prng_bench`, which times every generator here,
+ISAAC included, against the compiler's built-in `Random` (and, with
+`BENCH_PCG_PASCAL` defined, [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
 
 #### Delphi
 

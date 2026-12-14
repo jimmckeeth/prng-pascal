@@ -1,7 +1,7 @@
 # PRNG benchmark
 
-`prng_bench` times every generator in `Holon.PRNG.*` next to the compiler's
-built-in `Random`, and optionally next to [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal).
+`prng_bench` times every generator in `Holon.PRNG.*` and `Holon.CSPRNG.*` (ISAAC and
+ISAAC-64) next to the compiler's built-in `Random`, and optionally next to [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal).
 It builds with Free Pascal and Delphi, on Windows and Linux.
 
 ## Building
@@ -90,7 +90,7 @@ discard the loop.
 |---|---|
 | `#` | rank in the current `--sort` order (fastest first by default) |
 | `Year` | year the algorithm was published, as in the main README |
-| `Group` | `Baseline`, `RTL` (the compiler's own `Random`), `Holon.PRNG` (this library) or `pcg-pascal` |
+| `Group` | `Baseline`, `RTL` (the compiler's own `Random`), `Holon.PRNG` or `Holon.CSPRNG` (this library), or `pcg-pascal` |
 | `ns/op` | **median** nanoseconds per operation across the samples. The median, not the mean, so one interrupted sample does not move it |
 | `+/-%` | relative standard deviation of the samples. Under ~5 is a steady measurement; above ~10 the samples disagreed (other load, CPU boost or thermal throttling), so rerun with `--thorough` before trusting small differences |
 | `M ops/s` | millions of operations per second, `1000 / ns/op` |
@@ -162,6 +162,8 @@ reading anything into a gap smaller than that.
 - LFSR and Blum Blum Shub are bit generators: one `Next` is 32 steps. Blum Blum
   Shub with a modulus above 32 bits takes the shift-add `MulMod` path, which is
   why the `--all` list includes a 32-bit-modulus variant.
+- ISAAC and ISAAC-64 are seeded through their `UInt64` convenience constructors,
+  so their `init` figure includes expanding the seed to 256 words.
 - FPC and Delphi produce different machine code from the same source, and FPC's
   `-O` level cannot be detected at run time (the report says `optimization
   unknown`), so build with `-O3` and say so when you publish FPC numbers. A
@@ -178,7 +180,7 @@ five units that a GUI can use as they are:
 |---|---|
 | `Holon.PRNG.Bench.Platform` | `TBenchClock` (monotonic ticks: `TStopwatch` in Delphi, QPC / `clock_gettime` in FPC) and `GetBenchEnvironment` (compiler, target, OS, CPU). Platform-specific code lives here and in `Holon.CPUInfo`. |
 | `Holon.CPUInfo` | `GetCPUInfo`: vendor, brand, family/model/stepping, logical processors and instruction-set flags (SSE2 ... AVX-512F, AES-NI, SHA, RDRAND/RDSEED), plus whether the OS saves AVX state. CPUID on x86/x64 under both compilers, the registry or `/proc/cpuinfo` elsewhere. Has no project dependencies, so other Holon projects can take the file as is. |
-| `Holon.PRNG.Bench.Subjects` | `TBenchSubject` and its adapters (any `TCustomPRNG`, the RTL `Random`, pcg-pascal records); `TBenchCatalog` owns them all, each with an `Enabled` flag and `SelectCanonical` / `SelectAll` / `SelectMatching` presets. |
+| `Holon.PRNG.Bench.Subjects` | `TBenchSubject` and its adapters (any `TCustomPRNG` or `TCustomCSPRNG`, the RTL `Random`, pcg-pascal records); `TBenchCatalog` owns them all, each with an `Enabled` flag and `SelectCanonical` / `SelectAll` / `SelectMatching` presets. |
 | `Holon.PRNG.Bench.Engine` | `TBenchSettings`, `TBenchResult`, and `TBenchRunner`: synchronous `Run`, thread-safe `Cancel`, `OnProgress` / `OnResult` events (`of object`, so FPC and Delphi both accept them). |
 | `Holon.PRNG.Bench.Report` | Results to text table, CSV, JSON and Markdown, as strings; `SortedIndices` and `SpeedupVsReference` for a grid that wants the same order and figures. |
 
@@ -192,5 +194,9 @@ global state other than the RTL `Random` it is measuring.
 A new `Holon.PRNG` generator needs one factory function and one `Lib(...)` line
 in `RegisterAllSubjects` (`Holon.PRNG.Bench.Subjects.pas`). If it has a
 `Next64`, add a `Loop64...` function too — `Next64` is not virtual, so each class
-gets its own loop. Mark the default configuration canonical and the rest as
+gets its own loop. A `TCustomCSPRNG` is added as a `TCSPRNGSubject` instead. Mark the default configuration canonical and the rest as
 variants.
+
+Then run `tests/test_prng_bench` (`fpc -Fu./src -Fu./bench ...`). It checks that every
+generator the provider knows is in the catalog with exactly one default, and that
+the folds match what the generators return; it asserts nothing about speed.

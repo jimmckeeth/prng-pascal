@@ -10,7 +10,7 @@ unit Holon.PRNG.Bench.Subjects;
 interface
 
 uses
-  SysUtils, Holon.PRNG;
+  SysUtils, Holon.PRNG, Holon.CSPRNG.Core;
 
 type
   // What one measurement exercises:
@@ -22,7 +22,7 @@ type
   TBenchKinds = set of TBenchKind;
 
   // Where a subject comes from, which is also how reports group them.
-  TBenchGroup = (bgBaseline, bgRTL, bgLibrary, bgPCGPascal);
+  TBenchGroup = (bgBaseline, bgRTL, bgLibrary, bgCSPRNG, bgPCGPascal);
 
   { TBenchSubject }
   TBenchSubject = class
@@ -96,6 +96,32 @@ type
     procedure Release; override;
   end;
 
+  TCSPRNGFactory = function(ASeed: UInt64): TCustomCSPRNG;
+  TCSPRNGNext64Loop = function(ACSPRNG: TCustomCSPRNG; ACount: Int64): UInt64;
+
+  { TCSPRNGSubject }
+  // Any TCustomCSPRNG descendant: a separate hierarchy from TCustomPRNG, so it
+  // needs its own adapter, but the loops are the same and Next is reached
+  // through the same kind of virtual call. Seeding goes through each class's
+  // UInt64 convenience constructor.
+  TCSPRNGSubject = class(TBenchSubject)
+  private
+    FFactory: TCSPRNGFactory;
+    FNext64: TCSPRNGNext64Loop;
+    FInstance: TCustomCSPRNG;
+  protected
+    function DoNext32(ACount: Int64): UInt64; override;
+    function DoNext64(ACount: Int64): UInt64; override;
+    function DoInit(ACount: Int64; ASeed: UInt64): UInt64; override;
+  public
+    constructor Create(AYear: Integer; const AName, AVariant, ASource: string;
+      ACanonical: Boolean; AFactory: TCSPRNGFactory;
+      ANext64: TCSPRNGNext64Loop = nil; const ANote: string = '');
+    destructor Destroy; override;
+    procedure Prepare(ASeed: UInt64); override;
+    procedure Release; override;
+  end;
+
   { TBenchCatalog }
   // Owns every subject. Create registers the full list; the Select* methods
   // only flip Enabled, so a front end can offer presets and then let the user
@@ -125,7 +151,7 @@ const
   BenchKindTitles: array[TBenchKind] of string =
     ('Next (32-bit)', 'Next64 (64-bit)', 'Init (create+seed+draw+free)');
   BenchGroupNames: array[TBenchGroup] of string =
-    ('Baseline', 'RTL', 'Holon.PRNG', 'pcg-pascal');
+    ('Baseline', 'RTL', 'Holon.PRNG', 'Holon.CSPRNG', 'pcg-pascal');
   // Bytes of output per operation, for MB/s; init produces none worth counting.
   BenchKindBytes: array[TBenchKind] of Integer = (4, 8, 0);
 
@@ -160,7 +186,8 @@ uses
   Holon.PRNG.MSWS,
   Holon.PRNG.RCB,
   Holon.PRNG.LXM,
-  Holon.PRNG.CWG
+  Holon.PRNG.CWG,
+  Holon.CSPRNG.ISAAC
 {$IFDEF BENCH_PCG_PASCAL}
   , PCG.Variants
 {$ENDIF}
@@ -290,6 +317,83 @@ begin
   while ACount > 0 do
   begin
     P := FFactory(ASeed, FParam);
+    try
+      Acc := Acc xor P.Next;
+    finally
+      P.Free;
+    end;
+    Inc(ASeed);
+    Dec(ACount);
+  end;
+  Result := Acc;
+end;
+
+{ TCSPRNGSubject }
+
+constructor TCSPRNGSubject.Create(AYear: Integer; const AName, AVariant,
+  ASource: string; ACanonical: Boolean; AFactory: TCSPRNGFactory;
+  ANext64: TCSPRNGNext64Loop; const ANote: string);
+var
+  LKinds: TBenchKinds;
+begin
+  LKinds := [bkNext32, bkInit];
+  if Assigned(ANext64) then
+    Include(LKinds, bkNext64);
+  inherited Create(AYear, AName, AVariant, ASource, bgCSPRNG, LKinds, ACanonical,
+    ANote);
+  FFactory := AFactory;
+  FNext64 := ANext64;
+end;
+
+destructor TCSPRNGSubject.Destroy;
+begin
+  Release;
+  inherited;
+end;
+
+procedure TCSPRNGSubject.Prepare(ASeed: UInt64);
+begin
+  Release;
+  FInstance := FFactory(ASeed);
+end;
+
+procedure TCSPRNGSubject.Release;
+begin
+  FreeAndNil(FInstance);
+end;
+
+function TCSPRNGSubject.DoNext32(ACount: Int64): UInt64;
+var
+  P: TCustomCSPRNG;
+  Acc: UInt32;
+begin
+  P := FInstance;
+  Acc := 0;
+  while ACount > 0 do
+  begin
+    Acc := Acc xor P.Next;
+    Dec(ACount);
+  end;
+  Result := Acc;
+end;
+
+function TCSPRNGSubject.DoNext64(ACount: Int64): UInt64;
+begin
+  if not Assigned(FNext64) then
+    Result := inherited DoNext64(ACount)
+  else
+    Result := FNext64(FInstance, ACount);
+end;
+
+function TCSPRNGSubject.DoInit(ACount: Int64; ASeed: UInt64): UInt64;
+var
+  P: TCustomCSPRNG;
+  Acc: UInt32;
+begin
+  Acc := 0;
+  while ACount > 0 do
+  begin
+    P := FFactory(ASeed);
     try
       Acc := Acc xor P.Next;
     finally
@@ -525,6 +629,14 @@ begin Result := TLXM.Create(ASeed, AParam); end;
 function NewCWG(ASeed, AParam: UInt64): TCustomPRNG;
 begin Result := TCollatzWeyl.Create(ASeed, AParam); end;
 
+{ Holon.CSPRNG factories }
+
+function NewISAAC(ASeed: UInt64): TCustomCSPRNG;
+begin Result := TISAAC.Create(ASeed); end;
+
+function NewISAAC64(ASeed: UInt64): TCustomCSPRNG;
+begin Result := TISAAC64.Create(ASeed); end;
+
 { Next64 loops -- Next64 is not virtual, so each 64-bit class gets its own. }
 
 function Loop64CWG(APRNG: TCustomPRNG; ACount: Int64): UInt64;
@@ -568,6 +680,15 @@ var
   G: TXorshiftRPlus;
 begin
   G := TXorshiftRPlus(APRNG);
+  Result := 0;
+  while ACount > 0 do begin Result := Result xor G.Next64; Dec(ACount); end;
+end;
+
+function Loop64ISAAC64(ACSPRNG: TCustomCSPRNG; ACount: Int64): UInt64;
+var
+  G: TISAAC64;
+begin
+  G := TISAAC64(ACSPRNG);
   Result := 0;
   while ACount > 0 do begin Result := Result xor G.Next64; Dec(ACount); end;
 end;
@@ -907,6 +1028,12 @@ begin
   Lib(2020, 'Squares', '', 'TSquares', True, NewSquares, DefaultSquaresKey);
   Lib(2021, 'LXM', 'L64X128Mix', 'TLXM', True, NewLXM, 0, Loop64LXM);
   Lib(2023, 'Collatz-Weyl', 'CWG64', 'TCollatzWeyl', True, NewCWG, 0, Loop64CWG);
+
+  // The cryptographic generators, a separate class hierarchy.
+  ACatalog.Add(TCSPRNGSubject.Create(1996, 'ISAAC', '', 'TISAAC', True, NewISAAC,
+    nil, 'cryptographic; refills 256 words at a time'));
+  ACatalog.Add(TCSPRNGSubject.Create(1996, 'ISAAC-64', '', 'TISAAC64', True,
+    NewISAAC64, Loop64ISAAC64, 'cryptographic; refills 256 words at a time'));
 
 {$IFDEF BENCH_PCG_PASCAL}
   ACatalog.Add(TPCGPascalSubject.Create(pvPCG32, 'pcg32',

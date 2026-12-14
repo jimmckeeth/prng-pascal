@@ -213,6 +213,8 @@ end;
 
 function FormatTable(const AResults: TBenchResultArray; AKind: TBenchKind;
   ASort: TBenchSort): string;
+const
+  GroupW = 12;  // the longest of BenchGroupNames
 var
   Idx: TBenchIndexArray;
   i, NameW, Rank: Integer;
@@ -229,7 +231,7 @@ begin
       NameW := Length(AResults[Idx[i]].DisplayName);
 
   Line := PadL('#', 3) + '  ' + PadR('Year', 4) + '  ' + PadR('Generator', NameW) +
-    '  ' + PadR('Group', 10) + '  ' + PadL('ns/op', 10) + '  ' + PadL('+/-%', 5) +
+    '  ' + PadR('Group', GroupW) + '  ' + PadL('ns/op', 10) + '  ' + PadL('+/-%', 5) +
     '  ' + PadL('M ops/s', 9);
   if BenchKindBytes[AKind] > 0 then
     Line := Line + '  ' + PadL('MB/s', 9);
@@ -243,7 +245,7 @@ begin
     R := AResults[Idx[i]];
     Inc(Rank);
     Line := PadL(IntToStr(Rank), 3) + '  ' + PadR(YearText(R.Year), 4) + '  ' +
-      PadR(R.DisplayName, NameW) + '  ' + PadR(BenchGroupNames[R.Group], 10) + '  ';
+      PadR(R.DisplayName, NameW) + '  ' + PadR(BenchGroupNames[R.Group], GroupW) + '  ';
     if R.Ok then
     begin
       X := SpeedupVsReference(AResults, R);

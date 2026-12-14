@@ -338,19 +338,19 @@ var
   S: TBenchSubject;
   Kinds, Mark, Year: string;
 begin
-  Writeln(Format('%-3s %-10s %-4s  %-40s %-26s %s',
+  Writeln(Format('%-3s %-12s %-4s  %-40s %-26s %s',
     ['Run', 'Group', 'Year', 'Generator', 'Measured', 'Kinds']));
-  Writeln(StringOfChar('-', 100));
+  Writeln(StringOfChar('-', 102));
   for i := 0 to ACatalog.Count - 1 do
   begin
     S := ACatalog[i];
     Kinds := SubjectKinds(S);
     if S.Enabled then Mark := '[x]' else Mark := '[ ]';
     if S.Year > 0 then Year := IntToStr(S.Year) else Year := '';
-    Writeln(Format('%-3s %-10s %-4s  %-40s %-26s %s', [Mark,
+    Writeln(Format('%-3s %-12s %-4s  %-40s %-26s %s', [Mark,
       BenchGroupNames[S.Group], Year, S.DisplayName, S.Source, Kinds]));
     if S.Note <> '' then
-      Writeln(StringOfChar(' ', 21), '-- ', S.Note);
+      Writeln(StringOfChar(' ', 23), '-- ', S.Note);
   end;
   Writeln;
   Writeln(Format('%d of %d selected. --all selects every variant.',

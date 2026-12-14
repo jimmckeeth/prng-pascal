@@ -5,11 +5,9 @@ program test_prng_provider;
 // Verifies Holon.PRNG.Provider's registry plumbing -- that CreatePRNG wires
 // each registered name to the right class -- not the algorithms themselves,
 // which are already fixture-tested by tests/test_<name>.dpr. For every name
-// whose fixture is sampled via SampleNext (everything except bbs/lfsr, whose
-// TBitPRNG fixtures record individual bits rather than packed Next words),
 // this reads the same tests/data/<name>.csv row and checks CreatePRNG's
-// output against it. bbs/lfsr just get a smoke check: called through the
-// provider, do they run without raising.
+// output against it. The bbs/lfsr fixtures record individual bits, so there
+// each Next is checked against 32 of them, least significant bit first.
 
 uses
   SysUtils, Classes,
@@ -19,8 +17,7 @@ uses
 
 const
   // TBitPRNG-based generators: IPRNG only exposes packed Next, not NextBit, so
-  // these can't be checked against their bit-level fixture the way the others
-  // can -- see test_bbs.dpr / test_lfsr.dpr for the real bit-level validation.
+  // rows with fewer than 32 bits only confirm that the registration runs.
   BitBased: array[0..1] of string = ('bbs', 'lfsr');
 
 function IsBitBased(const AName: string): Boolean;
@@ -37,11 +34,12 @@ procedure CheckFixture(const AName: string);
 var
   Rows, Cols: TStringList;
   Path: string;
-  i, j: Integer;
+  i, j, k, Words: Integer;
   Seed, Param, Expected, Actual: UInt64;
   PRNG: IPRNG;
 begin
   Path := ExtractFilePath(ParamStr(0)) + '../tests/data/' + AName + '.csv';
+  Words := 0;
   Rows := TStringList.Create;
   Cols := TStringList.Create;
   try
@@ -63,9 +61,23 @@ begin
 
       if IsBitBased(AName) then
       begin
-        // Smoke check only -- confirm the registration runs, not its output.
-        for j := 2 to Cols.Count - 1 do
+        if Cols.Count - 2 < 32 then
           PRNG.Next;
+        for j := 0 to (Cols.Count - 2) div 32 - 1 do
+        begin
+          Expected := 0;
+          for k := 0 to 31 do
+            Expected := Expected or
+              (StrToUInt64(Trim(Cols[2 + 32 * j + k])) shl k);
+          Actual := PRNG.Next;
+          if Actual <> Expected then
+          begin
+            Writeln(Format('provider(%s) failed: line %d, packed word %d: ' +
+              'expected %d, got %d', [AName, i + 1, j + 1, Expected, Actual]));
+            Halt(1);
+          end;
+          Inc(Words);
+        end;
         Continue;
       end;
 
@@ -81,6 +93,11 @@ begin
           Halt(1);
         end;
       end;
+    end;
+    if IsBitBased(AName) and (Words = 0) then
+    begin
+      Writeln(Format('provider(%s) failed: no fixture row has 32 bits', [AName]));
+      Halt(1);
     end;
   finally
     Rows.Free;
