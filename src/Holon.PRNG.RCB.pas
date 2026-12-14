@@ -29,6 +29,9 @@ type
     FFlags: Byte;
     FReseeds: Boolean;
     procedure Reseed(ARnd, AOffset: UInt32);
+    // Not inline: they use implementation-section constants, which Delphi does
+    // not allow in an interface-declared inline method. The bit helpers they
+    // call are inline, which removes most of the call overhead.
     function Pass(AInVal: UInt32; ABitPos: Integer): UInt32;
     function Combine(ACount: UInt32): UInt32;
   protected
@@ -49,24 +52,24 @@ const
   BitPosStart = BitPosLeft * 2;  // 22
   SeedOffset = 10;
 
-function GetBit32(AValue: UInt32; APos: Integer): Byte;
+function GetBit32(AValue: UInt32; APos: Integer): Byte; inline;
 begin
   Result := (AValue shr APos) and 1;
 end;
 
-function GetBit8(AValue: Byte; APos: Integer): Byte;
+function GetBit8(AValue: Byte; APos: Integer): Byte; inline;
 begin
   Result := (AValue shr APos) and 1;
 end;
 
-function SetBit8(AValue: Byte; APos: Integer; ATo: Byte): Byte;
+function SetBit8(AValue: Byte; APos: Integer; ATo: Byte): Byte; inline;
 begin
   Result := (AValue and not (Byte(1) shl APos)) or (ATo shl APos);
 end;
 
 // Shift one place in the chosen direction, feed in the start bit, XOR with the
 // original. This is the "cycle bit" step the generator is named for.
-function ShiftStep(AValue: UInt32; ALeft, AStartBit: Byte): UInt32;
+function ShiftStep(AValue: UInt32; ALeft, AStartBit: Byte): UInt32; inline;
 var
   Tmp: UInt32;
 begin
@@ -105,8 +108,8 @@ var
 begin
   // Both choices flip against the previous pass's choice, so successive passes
   // never repeat the same shift pattern.
-  Left := GetBit32(FVal, (BitPosLeft + ABitPos) mod 32) xor GetBit8(FFlags, 1) xor 1;
-  StartBit := GetBit32(FVal, (BitPosStart + ABitPos) mod 32) xor GetBit8(FFlags, 0) xor 1;
+  Left := GetBit32(FVal, (BitPosLeft + ABitPos) and 31) xor GetBit8(FFlags, 1) xor 1;
+  StartBit := GetBit32(FVal, (BitPosStart + ABitPos) and 31) xor GetBit8(FFlags, 0) xor 1;
   FFlags := SetBit8(FFlags, 1, Left);
   FFlags := SetBit8(FFlags, 0, StartBit);
   FLast := ShiftStep(AInVal, Left, StartBit) xor not FLast;

@@ -26,6 +26,8 @@ type
   public
     constructor Create(ASeed: UInt64; APoly: UInt64 = DefaultLFSRPolynomial);
     function NextBit: Byte; override;
+    // Same bits as 32 NextBit calls, LSB first, without 32 virtual calls.
+    function Next: UInt32; override;
     property State: UInt32 read FState;
     property Polynomial: UInt32 read FPoly;
   end;
@@ -49,12 +51,33 @@ begin
     FState := 1;
 end;
 
+// The feedback is applied with a mask instead of a branch: -(S and 1) is all
+// ones when the output bit is set and zero otherwise. The output bit is
+// effectively random, so a branch on it mispredicts about half the time.
+
 function TLFSR.NextBit: Byte;
+var
+  S: UInt32;
 begin
-  Result := FState and 1;
-  FState := FState shr 1;
-  if Result <> 0 then
-    FState := FState xor FPoly;
+  S := FState;
+  Result := S and 1;
+  FState := (S shr 1) xor (FPoly and UInt32(-Int32(S and 1)));
+end;
+
+function TLFSR.Next: UInt32;
+var
+  S, P: UInt32;
+  i: Integer;
+begin
+  S := FState;
+  P := FPoly;
+  Result := 0;
+  for i := 0 to 31 do
+  begin
+    Result := Result or ((S and 1) shl i);
+    S := (S shr 1) xor (P and UInt32(-Int32(S and 1)));
+  end;
+  FState := S;
 end;
 
 end.

@@ -51,10 +51,19 @@ begin
 end;
 
 function TLehmer.Next: UInt32;
+var
+  P: UInt64;
 begin
-  // a * x peaks near 48271 * 2^31, comfortably inside a UInt64.
-  FState := (FA * FState) mod FM;
-  Result := UInt32(FState);
+  // a * x peaks near 48271 * 2^31, comfortably inside a UInt64. Reduce it mod
+  // 2^31 - 1 without dividing: since 2^31 = 1 (mod M), P = hi * 2^31 + lo is
+  // congruent to hi + lo, which is below 2M, so one subtraction finishes it. A
+  // 64-bit division is tens of cycles, and a runtime-helper call on 32-bit x86.
+  P := FA * FState;
+  P := (P and MersennePrime31) + (P shr 31);
+  if P >= MersennePrime31 then
+    Dec(P, MersennePrime31);
+  FState := P;
+  Result := UInt32(P);
 end;
 
 end.

@@ -42,21 +42,21 @@ const
   GoldenRatio64 = UInt64($9E3779B97F4A7C15);
   SilverRatio64 = UInt64($6A09E667F3BCC909);
 
-function MixStafford13(Z: UInt64): UInt64;
+function MixStafford13(Z: UInt64): UInt64; inline;
 begin
   Z := (Z xor (Z shr 30)) * UInt64($BF58476D1CE4E5B9);
   Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);
   Result := Z xor (Z shr 31);
 end;
 
-function MixMurmur64(Z: UInt64): UInt64;
+function MixMurmur64(Z: UInt64): UInt64; inline;
 begin
   Z := (Z xor (Z shr 33)) * UInt64($FF51AFD7ED558CCD);
   Z := (Z xor (Z shr 33)) * UInt64($C4CEB9FE1A85EC53);
   Result := Z xor (Z shr 33);
 end;
 
-function MixLea64(Z: UInt64): UInt64;
+function MixLea64(Z: UInt64): UInt64; inline;
 begin
   Z := (Z xor (Z shr 32)) * UInt64($DABA0B6EB09322E3);
   Z := (Z xor (Z shr 32)) * UInt64($DABA0B6EB09322E3);

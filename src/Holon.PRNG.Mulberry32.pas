@@ -40,8 +40,8 @@ function TMulberry32.Next: UInt32;
 var
   Z: UInt32;
 begin
-  FState := FState + UInt32($6D2B79F5);
-  Z := FState;
+  Z := FState + UInt32($6D2B79F5);
+  FState := Z;
   Z := (Z xor (Z shr 15)) * (Z or 1);
   Z := Z xor (Z + (Z xor (Z shr 7)) * (Z or 61));
   Result := Z xor (Z shr 14);

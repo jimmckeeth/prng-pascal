@@ -53,15 +53,32 @@ end;
 
 function TAddWithCarry.Next: UInt32;
 var
-  T: UInt64;
+  P, Q: Integer;
+  A, S: UInt32;
+  C: UInt32;
 begin
-  // Done in 64 bits so the carry out of 32 bits is observable.
-  T := UInt64(FTab[FP]) + UInt64(FTab[FQ]) + FCarry;
-  FCarry := UInt32(T shr 32);
-  FTab[FP] := UInt32(T);
-  Result := FTab[FP];
-  FP := (FP + 1) mod LagR;
-  FQ := (FQ + 1) mod LagR;
+  P := FP;
+  Q := FQ;
+  // The sum x[n-s] + x[n-r] + carry in 32-bit halves, with the carry out of 32
+  // bits detected by wraparound: a 32-bit sum is below an operand exactly when
+  // it wrapped. At most one of the two additions can wrap, since the first one
+  // wrapping leaves S <= 2^32 - 2. Avoids 64-bit arithmetic, which 32-bit x86
+  // does in register pairs.
+  A := FTab[P];
+  S := A + FTab[Q];
+  C := UInt32(Ord(S < A));
+  Result := S + FCarry;
+  C := C + UInt32(Ord(Result < S));
+  FCarry := C;
+  FTab[P] := Result;
+  Inc(P);
+  if P = LagR then
+    P := 0;
+  Inc(Q);
+  if Q = LagR then
+    Q := 0;
+  FP := P;
+  FQ := Q;
 end;
 
 end.

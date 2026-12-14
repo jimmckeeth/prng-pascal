@@ -30,7 +30,9 @@ type
   public
     constructor Create(ASeed: UInt64; AVariant: UInt64 = 0);
     function Next: UInt32; override;
-    function Next64: UInt64;
+    // Inline, so Next (and any caller holding the concrete class) does not pay
+    // a second call on top of the virtual one.
+    function Next64: UInt64; inline;
     property Increment: UInt64 read FS;
   end;
 
@@ -55,13 +57,17 @@ end;
 
 function TCollatzWeyl.Next64: UInt64;
 var
-  XOld: UInt64;
+  XOld, A, Weyl, X: UInt64;
 begin
+  // Locals, stored once each: Delphi does not keep fields in registers.
   XOld := FX;
-  FA := FA + XOld;
-  FWeyl := FWeyl + FS;
-  FX := ((XOld shr 1) * (FA or 1)) xor FWeyl;
-  Result := (FA shr 48) xor FX;
+  A := FA + XOld;
+  Weyl := FWeyl + FS;
+  X := ((XOld shr 1) * (A or 1)) xor Weyl;
+  FA := A;
+  FWeyl := Weyl;
+  FX := X;
+  Result := (A shr 48) xor X;
 end;
 
 function TCollatzWeyl.Next: UInt32;

@@ -31,7 +31,9 @@ type
   public
     constructor Create(ASeed: UInt64; AGamma: UInt64 = DefaultSplitMixGamma);
     function Next: UInt32; override;
-    function Next64: UInt64;
+    // Inline, so Next (and any caller holding the concrete class) does not pay
+    // a second call on top of the virtual one.
+    function Next64: UInt64; inline;
     property State: UInt64 read FState;
     property Gamma: UInt64 read FGamma;
   end;
@@ -54,8 +56,8 @@ function TSplitMix64.Next64: UInt64;
 var
   Z: UInt64;
 begin
-  FState := FState + FGamma;
-  Z := FState;
+  Z := FState + FGamma;
+  FState := Z;
   Z := (Z xor (Z shr 30)) * UInt64($BF58476D1CE4E5B9);
   Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);
   Result := Z xor (Z shr 31);

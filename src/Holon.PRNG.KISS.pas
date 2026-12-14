@@ -48,19 +48,27 @@ end;
 
 function TKISS.Next: UInt32;
 var
-  MWC: UInt32;
+  MWC, Z, W, Jcong, Jsr: UInt32;
 begin
-  FZ := 36969 * (FZ and $FFFF) + (FZ shr 16);
-  FW := 18000 * (FW and $FFFF) + (FW shr 16);
-  MWC := (FZ shl 16) + FW;
+  // Locals, stored once each: Delphi does not keep fields in registers.
+  Z := FZ;
+  W := FW;
+  Z := 36969 * (Z and $FFFF) + (Z shr 16);
+  W := 18000 * (W and $FFFF) + (W shr 16);
+  FZ := Z;
+  FW := W;
+  MWC := (Z shl 16) + W;
 
-  FJcong := 69069 * FJcong + 1234567;
+  Jcong := 69069 * FJcong + 1234567;
+  FJcong := Jcong;
 
-  FJsr := FJsr xor (FJsr shl 17);
-  FJsr := FJsr xor (FJsr shr 13);
-  FJsr := FJsr xor (FJsr shl 5);
+  Jsr := FJsr;
+  Jsr := Jsr xor (Jsr shl 17);
+  Jsr := Jsr xor (Jsr shr 13);
+  Jsr := Jsr xor (Jsr shl 5);
+  FJsr := Jsr;
 
-  Result := (MWC xor FJcong) + FJsr;
+  Result := (MWC xor Jcong) + Jsr;
 end;
 
 end.

@@ -52,19 +52,29 @@ end;
 
 function TSubtractWithBorrow.Next: UInt32;
 var
-  Minuend, Subtrahend: UInt64;
+  P, Q: Integer;
+  Minuend, Subtrahend, D: UInt32;
 begin
-  Minuend := FTab[FQ];
-  // Widened before the compare so the borrow is decided without wrapping.
-  Subtrahend := UInt64(FTab[FP]) + FBorrow;
-  if Minuend < Subtrahend then
-    FBorrow := 1
-  else
-    FBorrow := 0;
-  FTab[FP] := UInt32(Minuend - Subtrahend);
-  Result := FTab[FP];
-  FP := (FP + 1) mod LagR;
-  FQ := (FQ + 1) mod LagR;
+  P := FP;
+  Q := FQ;
+  Minuend := FTab[Q];
+  Subtrahend := FTab[P];
+  // x[n-s] - x[n-r] - borrow in 32 bits. A borrow out happens when the
+  // subtrahend exceeds the minuend, or when they are equal and a borrow comes
+  // in (D = 0 < borrow). Same result as widening to 64 bits, which 32-bit x86
+  // would do in register pairs.
+  D := Minuend - Subtrahend;
+  Result := D - FBorrow;
+  FBorrow := UInt32(Ord((Minuend < Subtrahend) or (D < FBorrow)));
+  FTab[P] := Result;
+  Inc(P);
+  if P = LagR then
+    P := 0;
+  Inc(Q);
+  if Q = LagR then
+    Q := 0;
+  FP := P;
+  FQ := Q;
 end;
 
 end.

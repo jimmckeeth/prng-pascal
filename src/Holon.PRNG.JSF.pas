@@ -45,14 +45,23 @@ end;
 
 function TJSF.Next: UInt32;
 var
-  E: UInt32;
+  A, B, C, D, E: UInt32;
 begin
-  E := FA - RotL32(FB, 27);
-  FA := FB xor RotL32(FC, 17);
-  FB := FC + FD;
-  FC := FD + E;
-  FD := E + FA;
-  Result := FD;
+  // Locals, stored once at the end: Delphi does not keep fields in registers.
+  A := FA;
+  B := FB;
+  C := FC;
+  D := FD;
+  E := A - RotL32(B, 27);
+  A := B xor RotL32(C, 17);
+  B := C + D;
+  C := D + E;
+  D := E + A;
+  FA := A;
+  FB := B;
+  FC := C;
+  FD := D;
+  Result := D;
 end;
 
 end.

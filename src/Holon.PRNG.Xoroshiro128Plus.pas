@@ -21,7 +21,9 @@ type
   public
     constructor Create(ASeed: UInt64; AVariant: UInt64 = 0);
     function Next: UInt32; override;
-    function Next64: UInt64;
+    // Inline, so Next (and any caller holding the concrete class) does not pay
+    // a second call on top of the virtual one.
+    function Next64: UInt64; inline;
   end;
 
 implementation

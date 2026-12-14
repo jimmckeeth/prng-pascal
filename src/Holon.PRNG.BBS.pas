@@ -31,6 +31,8 @@ type
     constructor Create(ASeed: UInt64; P, Q: UInt32); overload;
     constructor Create(ASeed: UInt64; AM: UInt64); overload;
     function NextBit: Byte; override;
+    // Same bits as 32 NextBit calls, LSB first, without 32 virtual calls.
+    function Next: UInt32; override;
     property State: UInt64 read FState;
     property M: UInt64 read FM;
   end;
@@ -56,24 +58,35 @@ function TBlumBlumShub.MulMod(A, B, M: UInt64): UInt64;
 var
   Res: UInt64;
 begin
+  // The only caller squares the state, which SetSeed and every step keep below
+  // M, so neither operand needs reducing first.
+  //
   // When M fits in 32 bits the product of two residues is at most 64 bits, so
   // the single multiply is exact. That covers every modulus built by the
-  // Create(Seed, P, Q) overload, and is roughly 64x cheaper than the fallback.
+  // Create(Seed, P, Q) overload.
   if not FWideModulus then
   begin
-    Result := ((A mod M) * (B mod M)) mod M;
+    Result := (A * B) mod M;
     Exit;
   end;
 
   // Russian-peasant multiplication, adding and doubling under the modulus so
-  // that no intermediate exceeds a UInt64.
+  // that no intermediate exceeds a UInt64. Res and A stay below M <= 2^63 - 1,
+  // so Res + A and A shl 1 are below 2M: they cannot overflow, and one
+  // conditional subtraction reduces them -- the same result as "mod M"
+  // without two 64-bit divisions per bit of B.
+  //
+  // Every condition here depends on effectively random state bits, so each is
+  // applied as a mask (all ones or zero) rather than a branch: branching on
+  // them mispredicts about half the time, which on x64 cost more than the
+  // divisions this replaces.
   Res := 0;
-  A := A mod M;
   while B > 0 do
   begin
-    if (B and 1) = 1 then
-      Res := (Res + A) mod M;
-    A := (A shl 1) mod M;
+    Res := Res + (A and UInt64(-Int64(B and 1)));
+    Res := Res - (M and UInt64(-Int64(Ord(Res >= M))));
+    A := A shl 1;
+    A := A - (M and UInt64(-Int64(Ord(A >= M))));
     B := B shr 1;
   end;
   Result := Res;
@@ -115,6 +128,21 @@ function TBlumBlumShub.NextBit: Byte;
 begin
   FState := MulMod(FState, FState, FM);
   Result := FState and 1; // Parity is the least significant bit
+end;
+
+function TBlumBlumShub.Next: UInt32;
+var
+  S: UInt64;
+  i: Integer;
+begin
+  S := FState;
+  Result := 0;
+  for i := 0 to 31 do
+  begin
+    S := MulMod(S, S, FM);
+    Result := Result or (UInt32(S and 1) shl i);
+  end;
+  FState := S;
 end;
 
 end.

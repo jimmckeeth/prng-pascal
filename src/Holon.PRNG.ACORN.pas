@@ -31,6 +31,10 @@ implementation
 
 const
   AcornModulus = UInt64(1) shl 60;
+  // The modulus is a power of two, so reducing is a mask. Spelled as a mask
+  // rather than "mod" because Delphi does not make that substitution for
+  // UInt64, and on 32-bit x86 each "mod" is a runtime-helper call.
+  AcornMask = AcornModulus - 1;
 
 constructor TACORN.Create(ASeed: UInt64; AOrder: UInt64);
 begin
@@ -53,18 +57,24 @@ begin
   // emits repeated values before it warms up.
   S := ASeed;
   for i := 0 to FOrder do
-    FY[i] := SplitMix64(S) mod AcornModulus;
+    FY[i] := SplitMix64(S) and AcornMask;
   FY[0] := FY[0] or 1;
 end;
 
 function TACORN.Next: UInt32;
 var
   m: Integer;
+  Prev: UInt64;
 begin
-  // Both operands are below 2^60, so the sum cannot overflow before the mod.
+  // Both operands are below 2^60, so the sum cannot overflow before the mask.
+  // Prev carries level m-1 in a register instead of re-reading the array.
+  Prev := FY[0];
   for m := 1 to FOrder do
-    FY[m] := (FY[m] + FY[m - 1]) mod AcornModulus;
-  Result := UInt32(FY[FOrder] shr 28); // top 32 of 60 bits
+  begin
+    Prev := (FY[m] + Prev) and AcornMask;
+    FY[m] := Prev;
+  end;
+  Result := UInt32(Prev shr 28); // top 32 of 60 bits; Prev is now FY[FOrder]
 end;
 
 end.

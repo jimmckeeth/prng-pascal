@@ -71,30 +71,39 @@ end;
 
 function TXorshift.Next: UInt32;
 var
-  T: UInt32;
+  T, X32: UInt32;
+  X64: UInt64;
 begin
+  // Each branch works on locals and stores once: Delphi does not keep fields in
+  // registers, so updating FX32 three times in place is three loads and stores.
   case FVariant of
     0:
       begin
-        FX32 := FX32 xor (FX32 shl 13);
-        FX32 := FX32 xor (FX32 shr 17);
-        FX32 := FX32 xor (FX32 shl 5);
-        Result := FX32;
+        X32 := FX32;
+        X32 := X32 xor (X32 shl 13);
+        X32 := X32 xor (X32 shr 17);
+        X32 := X32 xor (X32 shl 5);
+        FX32 := X32;
+        Result := X32;
       end;
     1:
       begin
-        FX64 := FX64 xor (FX64 shl 13);
-        FX64 := FX64 xor (FX64 shr 7);
-        FX64 := FX64 xor (FX64 shl 17);
-        Result := UInt32(FX64 shr 32);
+        X64 := FX64;
+        X64 := X64 xor (X64 shl 13);
+        X64 := X64 xor (X64 shr 7);
+        X64 := X64 xor (X64 shl 17);
+        FX64 := X64;
+        Result := UInt32(X64 shr 32);
       end;
   else
     T := FS[0] xor (FS[0] shl 11);
+    X32 := FS[3];
     FS[0] := FS[1];
     FS[1] := FS[2];
-    FS[2] := FS[3];
-    FS[3] := FS[3] xor (FS[3] shr 19) xor T xor (T shr 8);
-    Result := FS[3];
+    FS[2] := X32;
+    X32 := X32 xor (X32 shr 19) xor T xor (T shr 8);
+    FS[3] := X32;
+    Result := X32;
   end;
 end;
 

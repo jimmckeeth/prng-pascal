@@ -82,7 +82,7 @@ type
     FShift, FOutBits: Integer;
     FOutMask: UInt32;
     FName: string;
-    function Reduce(AValue: UInt64): UInt64;
+    function Reduce(AValue: UInt64): UInt64; inline;
   protected
     procedure SetSeed(ASeed: UInt64); override;
   public

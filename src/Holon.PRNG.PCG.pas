@@ -19,8 +19,12 @@ type
   // which that project verified byte-exact against O'Neill's reference C.
   TPCG32 = class(TCustomPRNG)
   private
+    // A class constant rather than one in the implementation section: Delphi
+    // refuses to inline an interface-declared method that uses the latter.
+    const PCG_MULTIPLIER_64 = UInt64($5851F42D4C957F2D);
+  private
     FState, FIncrement, FStream: UInt64;
-    procedure Step;
+    procedure Step; inline;
   protected
     procedure SetSeed(ASeed: UInt64); override;
   public
@@ -31,9 +35,6 @@ type
   end;
 
 implementation
-
-const
-  PCG_MULTIPLIER_64 = UInt64($5851F42D4C957F2D);
 
 constructor TPCG32.Create(ASeed: UInt64; AParam: UInt64);
 begin

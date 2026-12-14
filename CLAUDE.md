@@ -42,6 +42,8 @@ Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutpu
 
 Keep `{$IFDEF FPC}{$MODE DELPHI}{$ENDIF}` at the top of every unit and program; that header is what makes the FPC build accept Delphi syntax. Generator units follow it with `{$Q-}{$R-}`: nearly all of these algorithms rely on unsigned wraparound being silent, and a Delphi Debug configuration with overflow checking on would turn correct behaviour into exceptions. Source directives override project settings, which is why they belong in the unit.
 
+Hot paths follow a few rules, because the benchmark showed each one costing real time (`bench/README.md` has the figures). Never `mod`/`div` by a field or a 64-bit power of two: use a mask, a compare-and-reset index, or a reduction such as Lehmer's Mersenne fold, because each 64-bit division is a runtime-helper call on 32-bit x86. Work on locals and store fields once, because Delphi does not keep fields in registers. Replace branches on random bits with masks (`UInt32(-Int32(X and 1))`). Small helpers are `inline`, but Delphi rejects (E2441) an interface-declared inline method that uses an implementation-section constant or function, so such constants live in the class (`TPCG32.PCG_MULTIPLIER_64`) or the method stays out-of-line. An optimisation must not change a single output: diff long output streams from the old and new sources under both compilers, not just the fixtures.
+
 Only 64-bit FPC gets exercised here, so watch for constructs that pass locally and fail elsewhere: a pointer cast must go through `NativeUInt` (`UInt64(NativeUInt(Self))`), and inline declarations (`for var i := ...`) are Delphi 10.3+ only — FPC rejects them. ## Architecture
 
 `src/Holon.PRNG.Core.pas` defines the two base classes every generator derives from:
@@ -68,7 +70,7 @@ Every generator takes `(seed, param)` — the param being a variant, order, poly
 - `TMiddleSquare.SetSeed` reduces `mod FModulo`. The constructor's `ADigits <= 8` cap is what keeps `FState * FState` inside a `UInt64`; an unreduced seed walks straight around that cap.
 - `TBlumBlumShub.SetSeed` reduces `mod FM`, then advances to the next residue that is `>= 2` and coprime to `M`. 0 and 1 are fixed points and a seed sharing a factor with `M` collapses onto a short cycle. It advances rather than raising so `Randomize` cannot fail on an unlucky draw; this terminates because `M - 1` is always coprime to `M`.
 - `TACORN.SetSeed` gives every ladder level its own `SplitMix64` value. Filling the ladder with one small seed leaves the low levels near zero, and since level m advances by level m-1, the top level barely moves for thousands of steps and emits repeated values.
-- `TBlumBlumShub.MulMod` has two paths: a single multiply when `M` fits in 32 bits (exact, and ~64x faster — this covers every modulus from the `Create(Seed, P, Q)` overload), and the shift-add fallback above that. The constructor rejects `M > 2^63-1`, where the fallback's own `Res + A` and `A shl 1` would overflow.
+- `TBlumBlumShub.MulMod` has two paths: a single multiply when `M` fits in 32 bits (exact, and ~25x faster on x64 — this covers every modulus from the `Create(Seed, P, Q)` overload), and the shift-add fallback above that, which reduces by a masked conditional subtraction instead of `mod`. The constructor rejects `M > 2^63-1`, where the fallback's own `Res + A` and `A shl 1` would overflow.
 
 ## Tests
 

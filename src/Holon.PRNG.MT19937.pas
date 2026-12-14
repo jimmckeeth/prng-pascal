@@ -14,7 +14,9 @@ type
   // block by Twist and then tempered one word at a time on the way out.
   TMersenneTwister = class(TCustomPRNG)
   private
-    FMT: array of UInt32;
+    // A fixed array, not a dynamic one, so indexing skips a pointer load. 624
+    // is MTN below; a const cannot be shared from the implementation section.
+    FMT: array[0..623] of UInt32;
     FIndex: Integer;
     procedure Twist;
   protected
@@ -36,7 +38,6 @@ const
 constructor TMersenneTwister.Create(ASeed: UInt64; AVariant: UInt64);
 begin
   inherited Create;
-  SetLength(FMT, MTN);
   SetSeed(ASeed);
 end;
 
@@ -56,13 +57,23 @@ var
   i: Integer;
   Y: UInt32;
 begin
-  for i := 0 to MTN - 1 do
+  // The reference's three loops: i + 1 and i + MTM wrap at different points,
+  // so splitting there removes both "mod MTN" from the inner loop. Each word
+  // reads the same, already-updated neighbours as the single-loop form. The
+  // MatrixA term is applied with a mask, -(Y and 1), instead of a branch on a
+  // random bit.
+  for i := 0 to MTN - MTM - 1 do
   begin
-    Y := (FMT[i] and UpperMask) or (FMT[(i + 1) mod MTN] and LowerMask);
-    FMT[i] := FMT[(i + MTM) mod MTN] xor (Y shr 1);
-    if (Y and 1) <> 0 then
-      FMT[i] := FMT[i] xor MatrixA;
+    Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);
+    FMT[i] := FMT[i + MTM] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
   end;
+  for i := MTN - MTM to MTN - 2 do
+  begin
+    Y := (FMT[i] and UpperMask) or (FMT[i + 1] and LowerMask);
+    FMT[i] := FMT[i + MTM - MTN] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
+  end;
+  Y := (FMT[MTN - 1] and UpperMask) or (FMT[0] and LowerMask);
+  FMT[MTN - 1] := FMT[MTM - 1] xor (Y shr 1) xor (MatrixA and UInt32(-Int32(Y and 1)));
   FIndex := 0;
 end;
 

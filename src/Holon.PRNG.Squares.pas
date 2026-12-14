@@ -28,7 +28,7 @@ type
     constructor Create(ASeed: UInt64; AKey: UInt64 = DefaultSquaresKey);
     function Next: UInt32; override;
     // The output for an arbitrary counter value, independent of Next's cursor.
-    function ValueAt(ACounter: UInt64): UInt32;
+    function ValueAt(ACounter: UInt64): UInt32; inline;
     property Counter: UInt64 read FCounter;
     property Key: UInt64 read FKey;
   end;

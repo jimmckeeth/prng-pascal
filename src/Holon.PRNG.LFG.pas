@@ -57,11 +57,23 @@ begin
 end;
 
 function TLaggedFibonacci.Next: UInt32;
+var
+  P, Q: Integer;
 begin
-  FTab[FP] := FTab[FP] + FTab[FQ];
-  Result := FTab[FP];
-  FP := (FP + 1) mod FK;
-  FQ := (FQ + 1) mod FK;
+  P := FP;
+  Q := FQ;
+  Result := FTab[P] + FTab[Q];
+  FTab[P] := Result;
+  // Wrap by compare rather than "mod FK": FK is a field, so the mod would be a
+  // real division, two per call.
+  Inc(P);
+  if P = FK then
+    P := 0;
+  Inc(Q);
+  if Q = FK then
+    Q := 0;
+  FP := P;
+  FQ := Q;
 end;
 
 end.

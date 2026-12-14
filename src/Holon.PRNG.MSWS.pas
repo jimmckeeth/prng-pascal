@@ -57,12 +57,16 @@ begin
 end;
 
 function TMiddleSquareWeyl.Next: UInt32;
+var
+  X, W: UInt64;
 begin
-  FX := FX * FX;
-  FW := FW + FS;
-  FX := FX + FW;
-  FX := (FX shr 32) or (FX shl 32);
-  Result := UInt32(FX);
+  // Locals, stored once each: Delphi does not keep fields in registers.
+  W := FW + FS;
+  FW := W;
+  X := FX * FX + W;
+  X := (X shr 32) or (X shl 32);
+  FX := X;
+  Result := UInt32(X);
 end;
 
 end.

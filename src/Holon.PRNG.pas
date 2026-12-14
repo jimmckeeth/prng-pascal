@@ -47,8 +47,10 @@ function RandomNumber: UInt32;
 
 { Primitives shared by the generators. }
 
-function RotL32(X: UInt32; K: Integer): UInt32;
-function RotL64(X: UInt64; K: Integer): UInt64;
+// Inline: these sit in the hot loop of JSF, xoroshiro and LXM, where a call
+// costs more than the rotate. FPC maps them to its ROL intrinsics.
+function RotL32(X: UInt32; K: Integer): UInt32; inline;
+function RotL64(X: UInt64; K: Integer): UInt64; inline;
 
 // One SplitMix64 step. Advances AState and returns a well-mixed value, which is
 // how the generators with state wider than a seed expand one seed into it:
@@ -94,12 +96,20 @@ end;
 
 function RotL32(X: UInt32; K: Integer): UInt32;
 begin
+{$IFDEF FPC}
+  Result := RolDWord(X, K);
+{$ELSE}
   Result := (X shl K) or (X shr (32 - K));
+{$ENDIF}
 end;
 
 function RotL64(X: UInt64; K: Integer): UInt64;
 begin
+{$IFDEF FPC}
+  Result := RolQWord(X, K);
+{$ELSE}
   Result := (X shl K) or (X shr (64 - K));
+{$ENDIF}
 end;
 
 function SplitMix64(var AState: UInt64): UInt64;
