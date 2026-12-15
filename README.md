@@ -2,9 +2,10 @@
 
 A collection of **P**seudo**R**andom **N**umber **G**enerators (PRNG), a few **C**ryptographically **S**ecure PRNGs, and a couple [low discrepancy sequences](LOWDISCSEQ.md) (van der Corput and Halton) in Object Pascal for Delphi and Free Pascal.
 
+Check out the [benchmark results](samples/benchmark/README.md) for a speed comparison. 
+
 * [**GENERATORS**.md](GENERATORS.md) describes each algorithm and exactly how it was validated.
-* [**LOWDISCSEQ**.md](LOWDISCSEQ.md) describes the low discrepancy sequences - deterministic, index-driven, generators designed for even coverage rather than
-  statistical randomness (similar but technically the opposite of a PRNG) found under `Holon.LowDiscSeq.*`.
+* [**LOWDISCSEQ**.md](LOWDISCSEQ.md) describes the low discrepancy sequences - deterministic, index-driven, generators designed for even coverage rather than statistical randomness (similar but technically the opposite of a PRNG) found under `Holon.LowDiscSeq.*`.
 
 ## Related Projects
 

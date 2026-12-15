@@ -1,6 +1,6 @@
 # PRNG benchmark
 
-- Free Pascal 3.2.2, x86_64-Linux (64-bit), optimization level 3 (-O3)
+- Free Pascal 3.2.2, x86_64-Linux (64-bit), optimization Level 3 (-O3)
 - CPU: AMD Ryzen 5 3600 6-Core Processor (AuthenticAMD, family 23 model 113 stepping 0), 1 logical processors
 - CPU features: x86-64 SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 POPCNT AVX AVX2 FMA F16C BMI1 BMI2 ADX AES-NI PCLMUL SHA RDRAND RDSEED
 - 5 samples x ~100 ms each, seed 12345, kinds next32,next64,init
