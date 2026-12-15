@@ -13,28 +13,28 @@ mkdir -p out/units
 
 # FPC, native target. -O3 matters: FPC exposes no way to detect the
 # optimization level, so the report says "unknown" and the command is the record.
-fpc -O3 -Fu./src -FE./out -FU./out/units ./bench/prng_bench.dpr && ./out/prng_bench
+fpc -O3 -Fu./src -FE./out -FU./out/units ./samples/benchmark/cli/prng_bench.dpr && ./out/prng_bench
 
 # FPC, with pcg-pascal checked out next to this repository
 fpc -O3 -dBENCH_PCG_PASCAL -Fu./src -Fu../pcg-pascal/src -FE./out -FU./out/units \
-    ./bench/prng_bench.dpr
+    ./samples/benchmark/cli/prng_bench.dpr
 ```
 
-Delphi: open `bench/prng_bench.dproj` (Win32, Win64 and Linux64; **Release** is
+Delphi: open `samples/benchmark/cli/prng_bench.dproj` (Win32, Win64 and Linux64; **Release** is
 the default configuration, since unoptimized numbers mean little), or
 
 ```sh
-msbuild bench/prng_bench.dproj /p:Config=Release /p:Platform=Win64
+msbuild samples/benchmark/cli/prng_bench.dproj /p:Config=Release /p:Platform=Win64
 ```
 
-Output lands in `out/<Platform>/<Config>/`. Lazarus: `lazbuild bench/prng_bench.lpi`.
+Output lands in `out/<Platform>/<Config>/`. Lazarus: `lazbuild samples/benchmark/cli/prng_bench.lpi`.
 
 ### Including pcg-pascal
 
 Either remove the dot in `{.$DEFINE BENCH_PCG_PASCAL}` at the top of
 [`Holon.PRNG.Bench.inc`](Holon.PRNG.Bench.inc), or define it on the command line
 (`fpc -dBENCH_PCG_PASCAL`, or `DCC_Define` in the `.dproj`). The `.dproj` and `.lpi`
-already search `../../pcg-pascal/src` relative to `bench/`, i.e. a `pcg-pascal`
+already search `../../../../pcg-pascal/src` relative to `samples/benchmark/cli/`, i.e. a `pcg-pascal`
 checkout beside this repository.
 
 That adds six pcg-pascal variants (`pcg32`, `pcg32_oneseq`, `pcg32_fast`,
@@ -197,6 +197,6 @@ in `RegisterAllSubjects` (`Holon.PRNG.Bench.Subjects.pas`). If it has a
 gets its own loop. A `TCustomCSPRNG` is added as a `TCSPRNGSubject` instead. Mark the default configuration canonical and the rest as
 variants.
 
-Then run `tests/test_prng_bench` (`fpc -Fu./src -Fu./bench ...`). It checks that every
+Then run `tests/test_prng_bench` (`fpc -Fu./src -Fu./samples/benchmark/cli ...`). It checks that every
 generator the provider knows is in the catalog with exactly one default, and that
 the folds match what the generators return; it asserts nothing about speed.

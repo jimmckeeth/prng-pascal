@@ -53,13 +53,13 @@
   <CompilerOptions>
     <Version Value="11"/>
     <Target>
-      <Filename Value="../out/prng_bench"/>
+      <Filename Value="../../../out/prng_bench"/>
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <!-- ../../pcg-pascal/src is only read when BENCH_PCG_PASCAL is defined. -->
-      <OtherUnitFiles Value="../src;../../pcg-pascal/src"/>
-      <UnitOutputDirectory Value="../out/$(TargetCPU)-$(TargetOS)"/>
+      <!-- ../../../../pcg-pascal/src is only read when BENCH_PCG_PASCAL is defined. -->
+      <OtherUnitFiles Value="../../../src;../../../../pcg-pascal/src"/>
+      <UnitOutputDirectory Value="../../../out/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <CodeGeneration>
       <Optimizations>

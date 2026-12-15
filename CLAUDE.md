@@ -22,22 +22,22 @@ fpc -Fu./src -Fu./tests -FE./out -FU./out ./tests/test_mt19937.dpr && ./out/test
 
 # the whole suite. test_prng_trace is separate: PRNG_TRACE needs its own unit folder
 for f in tests/test_*.dpr; do n=$(basename $f .dpr); [ $n = test_prng_trace ] && continue; \
-  fpc -Fu./src -Fu./tests -Fu./bench -FE./out -FU./out $f >/dev/null && ./out/$n; done
+  fpc -Fu./src -Fu./tests -Fu./samples/benchmark/cli -FE./out -FU./out $f >/dev/null && ./out/$n; done
 mkdir -p out/trace-dcu
 fpc -dPRNG_TRACE -Fu./src -Fu./samples/visualization -FE./out -FU./out/trace-dcu \
   ./tests/test_prng_trace.dpr && ./out/test_prng_trace
 
 # every generator side by side
-fpc -Fu./src -FE./out -FU./out ./samples/sample_all.dpr && ./out/sample_all
+fpc -Fu./src -FE./out -FU./out ./samples/algos/sample_all.dpr && ./out/sample_all
 ```
 
 `-FE./out` matters: the test runner resolves fixtures as `ExtractFilePath(ParamStr(0)) + '../tests/data/<name>.csv'`, so the binary must live exactly one directory below the repo root. Anything that builds a program — including the Lazarus `.lpi` files, whose `<Target>` is set to `../out/<name>` for this reason — must keep that depth.
 
-Lazarus project files exist for some samples (`lazbuild samples/sample_bbs.lpi`), but the `fpc` command line above is the reliable path since not every program has one. An `.lpi` needs `<OtherUnitFiles Value="../src"/>` to resolve `Holon.PRNG`.
+Lazarus project files exist for some samples (`lazbuild samples/algos/sample_bbs.lpi`), but the `fpc` command line above is the reliable path since not every program has one. An `.lpi` needs an `<OtherUnitFiles>` path back to `src` (`../../src` from `samples/algos/`) to resolve `Holon.PRNG`.
 
-## Benchmark (`bench/`)
+## Benchmark (`samples/benchmark/cli/`)
 
-`bench/prng_bench.dpr` is a console benchmark; `bench/README.md` documents it. The measuring code is split into UI-free `Holon.PRNG.Bench.*` units (Platform, Subjects, Engine, Report) because a FireMonkey front end is planned to reuse them unchanged — keep console I/O in the `.dpr` only. A new generator needs one factory plus one `Lib(...)` line in `RegisterAllSubjects`; a `TCustomCSPRNG` goes through `TCSPRNGSubject` instead. `tests/test_prng_bench` covers these units and fails if a generator registered in `Holon.PRNG.Provider` is missing from the catalog. `BENCH_PCG_PASCAL` (in `bench/Holon.PRNG.Bench.inc`, or `-d`) pulls in `../pcg-pascal/src/PCG.Variants`. Unlike the tests, `bench/prng_bench.dproj` targets Win32/Win64/Linux64 with Release as the default and writes to `out/<Platform>/<Config>/`. FPC has no way to report its `-O` level, so build the bench with `-O3` explicitly.
+`samples/benchmark/cli/prng_bench.dpr` is a console benchmark; its `README.md` documents it. The measuring code is split into UI-free `Holon.PRNG.Bench.*` units (Platform, Subjects, Engine, Report) because a FireMonkey front end is planned to reuse them unchanged — keep console I/O in the `.dpr` only. A new generator needs one factory plus one `Lib(...)` line in `RegisterAllSubjects`; a `TCustomCSPRNG` goes through `TCSPRNGSubject` instead. `tests/test_prng_bench` covers these units and fails if a generator registered in `Holon.PRNG.Provider` is missing from the catalog. `BENCH_PCG_PASCAL` (in `Holon.PRNG.Bench.inc`, or `-d`) pulls in `../pcg-pascal/src/PCG.Variants`. Unlike the tests, `prng_bench.dproj` targets Win32/Win64/Linux64 with Release as the default and writes to `out/<Platform>/<Config>/`. FPC has no way to report its `-O` level, so build the bench with `-O3` explicitly.
 
 ## Delphi
 
@@ -45,7 +45,7 @@ Each program also carries a hand-maintained `.dproj` (Win32/Debug, `DCC_ExeOutpu
 
 Keep `{$IFDEF FPC}{$MODE DELPHI}{$ENDIF}` at the top of every unit and program; that header is what makes the FPC build accept Delphi syntax. Generator units follow it with `{$Q-}{$R-}`: nearly all of these algorithms rely on unsigned wraparound being silent, and a Delphi Debug configuration with overflow checking on would turn correct behaviour into exceptions. Source directives override project settings, which is why they belong in the unit.
 
-Hot paths follow a few rules, because the benchmark showed each one costing real time (`bench/README.md` has the figures). Never `mod`/`div` by a field or a 64-bit power of two: use a mask, a compare-and-reset index, or a reduction such as Lehmer's Mersenne fold, because each 64-bit division is a runtime-helper call on 32-bit x86. Work on locals and store fields once, because Delphi does not keep fields in registers. Replace branches on random bits with masks (`UInt32(-Int32(X and 1))`). Small helpers are `inline`, but Delphi rejects (E2441) an interface-declared inline method that uses an implementation-section constant or function, so such constants live in the class (`TPCG32.PCG_MULTIPLIER_64`) or the method stays out-of-line. An optimisation must not change a single output: run `tests/test_prng_streams` under both compilers, not just the fixtures. Its digests were generated from the sources before the hot paths were optimised (commit `0d3a292`); never regenerate them from the code under test. Random streams do not reach every case: AWC's and SWB's carry rule has an equality case hit about once in 2^32 steps, so `awc.csv` and `swb.csv` carry rows with seeds that reach it early.
+Hot paths follow a few rules, because the benchmark showed each one costing real time (`samples/benchmark/cli/README.md` has the figures). Never `mod`/`div` by a field or a 64-bit power of two: use a mask, a compare-and-reset index, or a reduction such as Lehmer's Mersenne fold, because each 64-bit division is a runtime-helper call on 32-bit x86. Work on locals and store fields once, because Delphi does not keep fields in registers. Replace branches on random bits with masks (`UInt32(-Int32(X and 1))`). Small helpers are `inline`, but Delphi rejects (E2441) an interface-declared inline method that uses an implementation-section constant or function, so such constants live in the class (`TPCG32.PCG_MULTIPLIER_64`) or the method stays out-of-line. An optimisation must not change a single output: run `tests/test_prng_streams` under both compilers, not just the fixtures. Its digests were generated from the sources before the hot paths were optimised (commit `0d3a292`); never regenerate them from the code under test. Random streams do not reach every case: AWC's and SWB's carry rule has an equality case hit about once in 2^32 steps, so `awc.csv` and `swb.csv` carry rows with seeds that reach it early.
 
 Every assignment in a generator's `Next`/`Next64`/refill methods is followed by `{$IFDEF PRNG_TRACE}TraceValue('<the statement>', UInt64(<target>));{$ENDIF}`, which the visualizer's step trace shows. Keep the string identical to the statement, and run `python samples/visualization/generate_code.py` after editing one; `tests/test_prng_trace` fails if a traced statement is missing from the excerpts.
 
@@ -104,7 +104,7 @@ Fixtures in `tests/data/<generator>.csv` share one shape: a header row that is s
 1. `src/Holon.PRNG.<Name>.pas` — subclass `TCustomPRNG`, or `TBitPRNG` if it produces one bit at a time. Constructor is `Create(ASeed: UInt64; AParam: UInt64 = <default>)`, which keeps it compatible with the shared test template.
 2. `tests/data/<name>.csv` — generate from an independent implementation, not from the new Pascal. Use published vectors as rows if the algorithm has any.
 3. `tests/test_<name>.dpr` + `.dproj` — copy an existing pair; the body is a factory function plus one `RunFixture` call.
-4. Add it to `samples/sample_all.dpr`.
+4. Add it to `samples/algos/sample_all.dpr`.
 5. Run the statistical check before believing it — fixtures cannot see a degenerate generator.
 6. Record it in `GENERATORS.md` with what its validation actually is.
 7. Tick the ✅ in the `README.md` table and add the unit/class row.

@@ -1,10 +1,10 @@
 program sample_bbs;
 
-{$I ../src/Holon.PRNG.inc}
+{$I ../../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG.BBS in '../src/Holon.PRNG.BBS.pas';
+  Holon.PRNG.BBS in '../../src/Holon.PRNG.BBS.pas';
 
 var
   PRNG: TBlumBlumShub;

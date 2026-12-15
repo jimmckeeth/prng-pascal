@@ -1,11 +1,11 @@
 program sample_middle_square;
 
-{$I ../src/Holon.PRNG.inc}
+{$I ../../src/Holon.PRNG.inc}
 
 uses
   SysUtils,
-  Holon.PRNG in '../src/Holon.PRNG.pas',
-  Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas';
+  Holon.PRNG in '../../src/Holon.PRNG.pas',
+  Holon.PRNG.MiddleSquare in '../../src/Holon.PRNG.MiddleSquare.pas';
 
 var
   PRNG: TMiddleSquare;

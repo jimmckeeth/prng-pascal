@@ -3,7 +3,7 @@ program test_prng_all;
 {$I ../src/Holon.PRNG.inc}
 
 // Runs every generator's fixture in one program, in the same order as
-// samples/sample_all.dpr, so the whole PRNG suite can be checked with a
+// samples/algos/sample_all.dpr, so the whole PRNG suite can be checked with a
 // single build.
 
 uses

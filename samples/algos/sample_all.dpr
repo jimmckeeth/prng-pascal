@@ -1,43 +1,43 @@
 program sample_all;
 
-{$I ../src/Holon.PRNG.inc}
+{$I ../../src/Holon.PRNG.inc}
 
 // Runs every generator in the library side by side from the same seed, so the
 // output of each can be eyeballed against the others.
 
 uses
   SysUtils,
-  Holon.PRNG in '../src/Holon.PRNG.pas',
-  Holon.PRNG.MiddleSquare in '../src/Holon.PRNG.MiddleSquare.pas',
-  Holon.PRNG.BBS in '../src/Holon.PRNG.BBS.pas',
-  Holon.PRNG.Lehmer in '../src/Holon.PRNG.Lehmer.pas',
-  Holon.PRNG.LCG in '../src/Holon.PRNG.LCG.pas',
-  Holon.PRNG.LFG in '../src/Holon.PRNG.LFG.pas',
-  Holon.PRNG.LFSR in '../src/Holon.PRNG.LFSR.pas',
-  Holon.PRNG.ACORN in '../src/Holon.PRNG.ACORN.pas',
-  Holon.PRNG.MIXMAX in '../src/Holon.PRNG.MIXMAX.pas',
-  Holon.PRNG.AWC in '../src/Holon.PRNG.AWC.pas',
-  Holon.PRNG.SWB in '../src/Holon.PRNG.SWB.pas',
-  Holon.PRNG.KISS in '../src/Holon.PRNG.KISS.pas',
-  Holon.PRNG.MWC in '../src/Holon.PRNG.MWC.pas',
-  Holon.PRNG.MT19937 in '../src/Holon.PRNG.MT19937.pas',
-  Holon.PRNG.CMWC in '../src/Holon.PRNG.CMWC.pas',
-  Holon.PRNG.Xorshift in '../src/Holon.PRNG.Xorshift.pas',
-  Holon.PRNG.JSF in '../src/Holon.PRNG.JSF.pas',
-  Holon.PRNG.Mulberry32 in '../src/Holon.PRNG.Mulberry32.pas',
-  Holon.PRNG.XorshiftRPlus in '../src/Holon.PRNG.XorshiftRPlus.pas',
-  Holon.PRNG.Xoroshiro128Plus in '../src/Holon.PRNG.Xoroshiro128Plus.pas',
-  Holon.PRNG.Squares in '../src/Holon.PRNG.Squares.pas',
-  Holon.PRNG.SplitMix in '../src/Holon.PRNG.SplitMix.pas',
-  Holon.PRNG.PCG in '../src/Holon.PRNG.PCG.pas',
-  Holon.PRNG.MSWS in '../src/Holon.PRNG.MSWS.pas',
-  Holon.PRNG.RCB in '../src/Holon.PRNG.RCB.pas',
-  Holon.PRNG.LXM in '../src/Holon.PRNG.LXM.pas',
-  Holon.PRNG.CWG in '../src/Holon.PRNG.CWG.pas',
-  Holon.CSPRNG.Core in '../src/Holon.CSPRNG.Core.pas',
-  Holon.CSPRNG.ISAAC in '../src/Holon.CSPRNG.ISAAC.pas',
-  Holon.PRNG.Interfaces in '../src/Holon.PRNG.Interfaces.pas',
-  Holon.PRNG.Provider in '../src/Holon.PRNG.Provider.pas';
+  Holon.PRNG in '../../src/Holon.PRNG.pas',
+  Holon.PRNG.MiddleSquare in '../../src/Holon.PRNG.MiddleSquare.pas',
+  Holon.PRNG.BBS in '../../src/Holon.PRNG.BBS.pas',
+  Holon.PRNG.Lehmer in '../../src/Holon.PRNG.Lehmer.pas',
+  Holon.PRNG.LCG in '../../src/Holon.PRNG.LCG.pas',
+  Holon.PRNG.LFG in '../../src/Holon.PRNG.LFG.pas',
+  Holon.PRNG.LFSR in '../../src/Holon.PRNG.LFSR.pas',
+  Holon.PRNG.ACORN in '../../src/Holon.PRNG.ACORN.pas',
+  Holon.PRNG.MIXMAX in '../../src/Holon.PRNG.MIXMAX.pas',
+  Holon.PRNG.AWC in '../../src/Holon.PRNG.AWC.pas',
+  Holon.PRNG.SWB in '../../src/Holon.PRNG.SWB.pas',
+  Holon.PRNG.KISS in '../../src/Holon.PRNG.KISS.pas',
+  Holon.PRNG.MWC in '../../src/Holon.PRNG.MWC.pas',
+  Holon.PRNG.MT19937 in '../../src/Holon.PRNG.MT19937.pas',
+  Holon.PRNG.CMWC in '../../src/Holon.PRNG.CMWC.pas',
+  Holon.PRNG.Xorshift in '../../src/Holon.PRNG.Xorshift.pas',
+  Holon.PRNG.JSF in '../../src/Holon.PRNG.JSF.pas',
+  Holon.PRNG.Mulberry32 in '../../src/Holon.PRNG.Mulberry32.pas',
+  Holon.PRNG.XorshiftRPlus in '../../src/Holon.PRNG.XorshiftRPlus.pas',
+  Holon.PRNG.Xoroshiro128Plus in '../../src/Holon.PRNG.Xoroshiro128Plus.pas',
+  Holon.PRNG.Squares in '../../src/Holon.PRNG.Squares.pas',
+  Holon.PRNG.SplitMix in '../../src/Holon.PRNG.SplitMix.pas',
+  Holon.PRNG.PCG in '../../src/Holon.PRNG.PCG.pas',
+  Holon.PRNG.MSWS in '../../src/Holon.PRNG.MSWS.pas',
+  Holon.PRNG.RCB in '../../src/Holon.PRNG.RCB.pas',
+  Holon.PRNG.LXM in '../../src/Holon.PRNG.LXM.pas',
+  Holon.PRNG.CWG in '../../src/Holon.PRNG.CWG.pas',
+  Holon.CSPRNG.Core in '../../src/Holon.CSPRNG.Core.pas',
+  Holon.CSPRNG.ISAAC in '../../src/Holon.CSPRNG.ISAAC.pas',
+  Holon.PRNG.Interfaces in '../../src/Holon.PRNG.Interfaces.pas',
+  Holon.PRNG.Provider in '../../src/Holon.PRNG.Provider.pas';
 
 const
   Seed = 12345;

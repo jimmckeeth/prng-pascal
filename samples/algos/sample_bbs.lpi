@@ -29,11 +29,11 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="../src/Holon.PRNG.Core.pas"/>
+        <Filename Value="../../src/Holon.PRNG.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="../src/Holon.PRNG.BBS.pas"/>
+        <Filename Value="../../src/Holon.PRNG.BBS.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>
@@ -41,11 +41,11 @@
   <CompilerOptions>
     <Version Value="11"/>
     <Target>
-      <Filename Value="../out/sample_bbs"/>
+      <Filename Value="../../out/sample_bbs"/>
     </Target>
     <SearchPaths>
-      <OtherUnitFiles Value="../src"/>
-      <UnitOutputDirectory Value="../out/$(TargetCPU)-$(TargetOS)"/>
+      <OtherUnitFiles Value="../../src"/>
+      <UnitOutputDirectory Value="../../out/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <Linking>
       <Debugging>

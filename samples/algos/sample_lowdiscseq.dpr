@@ -1,8 +1,8 @@
 program sample_lowdiscseq;
 
-{$I ../src/Holon.PRNG.inc}
+{$I ../../src/Holon.PRNG.inc}
 
-// Demonstrates the low-discrepancy sequence family: unlike samples/sample_all,
+// Demonstrates the low-discrepancy sequence family: unlike samples/algos/sample_all,
 // these generators are deterministic (no seed), reference-counted (no .Free),
 // and produce real values in [0, 1) rather than UInt32 -- structurally
 // different enough from Holon.PRNG.* that they get their own sample rather
@@ -10,10 +10,10 @@ program sample_lowdiscseq;
 
 uses
   SysUtils,
-  Holon.LowDiscSeq.Interfaces in '../src/Holon.LowDiscSeq.Interfaces.pas',
-  Holon.LowDiscSeq in '../src/Holon.LowDiscSeq.pas',
-  Holon.LowDiscSeq.VanDerCorput in '../src/Holon.LowDiscSeq.VanDerCorput.pas',
-  Holon.LowDiscSeq.Halton in '../src/Holon.LowDiscSeq.Halton.pas';
+  Holon.LowDiscSeq.Interfaces in '../../src/Holon.LowDiscSeq.Interfaces.pas',
+  Holon.LowDiscSeq in '../../src/Holon.LowDiscSeq.pas',
+  Holon.LowDiscSeq.VanDerCorput in '../../src/Holon.LowDiscSeq.VanDerCorput.pas',
+  Holon.LowDiscSeq.Halton in '../../src/Holon.LowDiscSeq.Halton.pas';
 
 var
   Axis: IQuasiRandomSequence;

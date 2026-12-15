@@ -1,7 +1,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <ProjectGuid>{85DAE94A-0EBB-45B9-AA2B-BFAB025AA5CC}</ProjectGuid>
-    <MainSource>sample_middle_square.dpr</MainSource>
+    <ProjectGuid>{F5E56598-8B78-4574-BDCF-5021AAA2FBAE}</ProjectGuid>
+    <MainSource>sample_all.dpr</MainSource>
     <Config Condition="'$(Config)'==''">Debug</Config>
     <Platform Condition="'$(Platform)'==''">Win32</Platform>
     <TargetedPlatforms>1</TargetedPlatforms>
@@ -9,9 +9,9 @@
     <FrameworkType>None</FrameworkType>
   </PropertyGroup>
   <PropertyGroup>
-    <DCC_ExeOutput>..\out</DCC_ExeOutput>
-    <DCC_DcuOutput>..\out</DCC_DcuOutput>
-    <DCC_UnitSearchPath>..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_ExeOutput>..\..\out</DCC_ExeOutput>
+    <DCC_DcuOutput>..\..\out</DCC_DcuOutput>
+    <DCC_UnitSearchPath>..\..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
   </PropertyGroup>
   <ItemGroup>

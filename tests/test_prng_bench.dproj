@@ -11,7 +11,7 @@
   <PropertyGroup>
     <DCC_ExeOutput>..\out</DCC_ExeOutput>
     <DCC_DcuOutput>..\out</DCC_DcuOutput>
-    <DCC_UnitSearchPath>..\bench;..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_UnitSearchPath>..\samples\benchmark\cli;..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
   </PropertyGroup>
   <ItemGroup>

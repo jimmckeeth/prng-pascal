@@ -65,7 +65,7 @@ type
     property Group: TBenchGroup read FGroup;
     property Kinds: TBenchKinds read FKinds;
     // Canonical subjects are the default selection: one per generator, the
-    // same configurations samples/sample_all shows. The rest are variants.
+    // same configurations samples/algos/sample_all shows. The rest are variants.
     property Canonical: Boolean read FCanonical;
     property Enabled: Boolean read FEnabled write FEnabled;
   end;

@@ -140,7 +140,7 @@ Free Pascal, from the repository root:
 ```sh
 mkdir -p out
 fpc -Fu./src -Fu./tests -FE./out -FU./out ./tests/test_mt19937.dpr && ./out/test_mt19937
-fpc -Fu./src -FE./out -FU./out ./samples/sample_all.dpr && ./out/sample_all
+fpc -Fu./src -FE./out -FU./out ./samples/algos/sample_all.dpr && ./out/sample_all
 ```
 
 Each generator has a test that checks it against recorded values in
@@ -152,13 +152,13 @@ to itself.
 Beyond the fixtures, `test_prng_streams` compares long output streams with digests
 taken before the generators were optimized, `test_prng_optimizations` replays the
 original arithmetic next to the optimized code, `test_prng_provider` checks the
-name-keyed registry, and `test_prng_bench` (add `-Fu./bench`) covers the benchmark
+name-keyed registry, and `test_prng_bench` (add `-Fu./samples/benchmark/cli`) covers the benchmark
 units. `test_prng_trace` needs `-dPRNG_TRACE` and a unit folder of its own; see
 [`samples/visualization/`](samples/visualization/README.md).
 
 ### Benchmark
 
-[`bench/`](bench/README.md) holds `prng_bench`, which times every generator here,
+[`samples/benchmark/cli/`](samples/benchmark/cli/README.md) holds `prng_bench`, which times every generator here,
 ISAAC included, against the compiler's built-in `Random` (and, with
 `BENCH_PCG_PASCAL` defined, [pcg-pascal](https://github.com/jimmckeeth/pcg-pascal)):
 
@@ -166,7 +166,7 @@ ISAAC included, against the compiler's built-in `Random` (and, with
 
 ```dos
 rsvars.bat
-msbuild .\bench\prng_bench.dproj /t:Build /p:Config=Release /p:Platform=Win64
+msbuild .\samples\benchmark\cli\prng_bench.dproj /t:Build /p:Config=Release /p:Platform=Win64
 .\out\Win64\Release\prng_bench.exe
 ```
 
@@ -174,7 +174,7 @@ msbuild .\bench\prng_bench.dproj /t:Build /p:Config=Release /p:Platform=Win64
 
 ```sh
 mkdir -p out/units
-fpc -O3 -Fu./src -FE./out -FU./out/units ./bench/prng_bench.dpr
+fpc -O3 -Fu./src -FE./out -FU./out/units ./samples/benchmark/cli/prng_bench.dpr
 ./out/prng_bench
 ```
 

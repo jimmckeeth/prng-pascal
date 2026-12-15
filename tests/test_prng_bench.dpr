@@ -1,6 +1,6 @@
 program test_prng_bench;
 
-{$I ../bench/Holon.PRNG.Bench.inc}
+{$I ../samples/benchmark/cli/Holon.PRNG.Bench.inc}
 {$APPTYPE CONSOLE}
 
 // Tests the UI-free benchmark units: that the catalog covers the library, that
@@ -8,7 +8,7 @@ program test_prng_bench;
 // reports handle failure, cancellation and awkward text. It asserts nothing
 // about speed, so a loaded machine cannot fail it.
 //
-// Needs the bench folder on the unit search path (fpc -Fu./bench).
+// Needs the bench folder on the unit search path (fpc -Fu./samples/benchmark/cli).
 
 uses
   SysUtils, Holon.PRNG, Holon.PRNG.Provider, Holon.PRNG.SplitMix,
