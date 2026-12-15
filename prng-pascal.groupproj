@@ -1,0 +1,96 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{71BCF9B3-54EF-4FBF-904B-FE2217DA8EE0}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="samples\algos\sample_middle_square.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="samples\algos\sample_bbs.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="samples\algos\sample_all.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="samples\algos\sample_lowdiscseq.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="samples\benchmark\cli\prng_bench.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="samples\visualization\PRNGVisualizer.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="sample_middle_square">
+        <MSBuild Projects="samples\algos\sample_middle_square.dproj"/>
+    </Target>
+    <Target Name="sample_middle_square:Clean">
+        <MSBuild Projects="samples\algos\sample_middle_square.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="sample_middle_square:Make">
+        <MSBuild Projects="samples\algos\sample_middle_square.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="sample_bbs">
+        <MSBuild Projects="samples\algos\sample_bbs.dproj"/>
+    </Target>
+    <Target Name="sample_bbs:Clean">
+        <MSBuild Projects="samples\algos\sample_bbs.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="sample_bbs:Make">
+        <MSBuild Projects="samples\algos\sample_bbs.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="sample_all">
+        <MSBuild Projects="samples\algos\sample_all.dproj"/>
+    </Target>
+    <Target Name="sample_all:Clean">
+        <MSBuild Projects="samples\algos\sample_all.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="sample_all:Make">
+        <MSBuild Projects="samples\algos\sample_all.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="sample_lowdiscseq">
+        <MSBuild Projects="samples\algos\sample_lowdiscseq.dproj"/>
+    </Target>
+    <Target Name="sample_lowdiscseq:Clean">
+        <MSBuild Projects="samples\algos\sample_lowdiscseq.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="sample_lowdiscseq:Make">
+        <MSBuild Projects="samples\algos\sample_lowdiscseq.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="prng_bench">
+        <MSBuild Projects="samples\benchmark\cli\prng_bench.dproj"/>
+    </Target>
+    <Target Name="prng_bench:Clean">
+        <MSBuild Projects="samples\benchmark\cli\prng_bench.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="prng_bench:Make">
+        <MSBuild Projects="samples\benchmark\cli\prng_bench.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="PRNGVisualizer">
+        <MSBuild Projects="samples\visualization\PRNGVisualizer.dproj"/>
+    </Target>
+    <Target Name="PRNGVisualizer:Clean">
+        <MSBuild Projects="samples\visualization\PRNGVisualizer.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="PRNGVisualizer:Make">
+        <MSBuild Projects="samples\visualization\PRNGVisualizer.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="sample_middle_square;sample_bbs;sample_all;sample_lowdiscseq;prng_bench;PRNGVisualizer"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="sample_middle_square:Clean;sample_bbs:Clean;sample_all:Clean;sample_lowdiscseq:Clean;prng_bench:Clean;PRNGVisualizer:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="sample_middle_square:Make;sample_bbs:Make;sample_all:Make;sample_lowdiscseq:Make;prng_bench:Make;PRNGVisualizer:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

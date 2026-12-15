@@ -22,7 +22,7 @@ program test_prng_streams;
 // It uses no unit newer than that commit, which is what makes this possible.
 
 uses
-  SysUtils, Classes, Holon.PRNG, Holon.PRNG.MiddleSquare, Holon.PRNG.Lehmer,
+  SysUtils, Classes, Holon.TestData, Holon.PRNG, Holon.PRNG.MiddleSquare, Holon.PRNG.Lehmer,
   Holon.PRNG.LCG, Holon.PRNG.LFG, Holon.PRNG.LFSR, Holon.PRNG.BBS,
   Holon.PRNG.ACORN, Holon.PRNG.MIXMAX, Holon.PRNG.AWC, Holon.PRNG.SWB,
   Holon.PRNG.KISS, Holon.PRNG.MWC, Holon.PRNG.CMWC, Holon.PRNG.MT19937,
@@ -156,8 +156,7 @@ var
 begin
   Expected := TStringList.Create;
   try
-    Expected.LoadFromFile(ExtractFilePath(ParamStr(0)) +
-      '../tests/data/stream_digests.csv');
+    Expected.LoadFromFile(TestDataPath('stream_digests.csv'));
     if (Lines.Count < 2) or (Expected.Count <> Lines.Count) then
       raise Exception.CreateFmt('stream_digests.csv has %d lines, expected %d',
         [Expected.Count, Lines.Count]);

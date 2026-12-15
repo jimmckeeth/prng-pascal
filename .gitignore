@@ -25,3 +25,5 @@ Android/
 Android64/
 Linux64/
 OSX64/
+*.otares
+*.deployproj

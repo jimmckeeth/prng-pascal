@@ -49,8 +49,8 @@ can report the same source statement repeatedly. Large batch refills display
 the first 160 assignments and an omitted-count notice; the final output is
 always shown. History is bounded to the most recent 12,000 lines.
 
-Build outputs and DCUs are isolated under
-`out/visualization/<Platform>/<Config>`. Perform a full Build when changing
+The executable goes to `out/<Platform>/<Config>` with the other programs, and
+its DCUs to the `dcu-trace` subfolder, apart from the untraced `dcu` ones. Perform a full Build when changing
 `PRNG_TRACE` in other projects, so stale DCUs cannot mask the setting.
 
 Example on the Windows compiler host:

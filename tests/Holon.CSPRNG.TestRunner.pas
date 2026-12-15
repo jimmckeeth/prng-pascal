@@ -26,6 +26,9 @@ procedure RunSeedWordsFixture(const AName: string; AHexDigits: Integer;
 
 implementation
 
+uses
+  Holon.TestData;
+
 function SampleNext(ACSPRNG: TCustomCSPRNG): UInt64;
 begin
   Result := ACSPRNG.Next;
@@ -44,7 +47,7 @@ begin
   if not Assigned(ASampler) then
     ASampler := SampleNext;
 
-  Path := ExtractFilePath(ParamStr(0)) + '../tests/data/' + AName + '.csv';
+  Path := TestDataPath(AName + '.csv');
   NRows := 0;
   Values := 0;
 

@@ -32,12 +32,15 @@ procedure RunPointStreamFixture(const AName: string; AFactory: TPointStreamFacto
 
 implementation
 
+uses
+  Holon.TestData;
+
 var
   FS: TFormatSettings;
 
 function LoadFixture(const AName: string; ARows: TStringList): string;
 begin
-  Result := ExtractFilePath(ParamStr(0)) + '../tests/data/' + AName + '.csv';
+  Result := TestDataPath(AName + '.csv');
   ARows.LoadFromFile(Result);
 end;
 

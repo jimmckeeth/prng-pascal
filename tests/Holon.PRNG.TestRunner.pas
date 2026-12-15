@@ -27,6 +27,9 @@ procedure RunFixture(const AName: string; AFactory: TPRNGFactory;
 
 implementation
 
+uses
+  Holon.TestData;
+
 function SampleNext(APRNG: TCustomPRNG): UInt64;
 begin
   Result := APRNG.Next;
@@ -49,7 +52,7 @@ begin
   if not Assigned(ASampler) then
     ASampler := SampleNext;
 
-  Path := ExtractFilePath(ParamStr(0)) + '../tests/data/' + AName + '.csv';
+  Path := TestDataPath(AName + '.csv');
   Rows_ := 0;
   Values := 0;
 

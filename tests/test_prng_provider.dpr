@@ -11,6 +11,7 @@ program test_prng_provider;
 
 uses
   SysUtils, Classes,
+  Holon.TestData in 'Holon.TestData.pas',
   Holon.PRNG in '../src/Holon.PRNG.pas',
   Holon.PRNG.Interfaces in '../src/Holon.PRNG.Interfaces.pas',
   Holon.PRNG.Provider in '../src/Holon.PRNG.Provider.pas';
@@ -38,7 +39,7 @@ var
   Seed, Param, Expected, Actual: UInt64;
   PRNG: IPRNG;
 begin
-  Path := ExtractFilePath(ParamStr(0)) + '../tests/data/' + AName + '.csv';
+  Path := TestDataPath(AName + '.csv');
   Words := 0;
   Rows := TStringList.Create;
   Cols := TStringList.Create;
