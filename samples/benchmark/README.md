@@ -9,12 +9,12 @@ side by side.
 ## The reports
 
 | Report | Compiler | Target | OS | Optimization | Samples |
-|--------|----------|--------|----|--------------|---------|
-| [Win32.md](Win32.md) | Delphi 13 (CompilerVersion 37.0) | i386-windows (32-bit) | Windows 11 25H2 | on | 9 x 250 ms |
-| [Win64.md](Win64.md) | Delphi 13 (CompilerVersion 37.0) | x86_64-windows | Windows 11 25H2 | on | 9 x 250 ms |
-| [Win64FPC.md](Win64FPC.md) | Free Pascal 3.2.2 | x86_64-Win64 | Windows 11 25H2 | `-O3` | 9 x 250 ms |
-| [Linux64.md](Linux64.md) | Delphi 13 (CompilerVersion 37.0) | x86_64-linux | Linux Mint 22.3 (kernel 6.8) | on | 5 x 100 ms |
-| [Linux64FPC.md](Linux64FPC.md) | Free Pascal 3.2.2 | x86_64-Linux | Linux Mint 22.3 (kernel 6.8) | `-O3` | 5 x 100 ms |
+|--------|----------|--------|----|:------------:|---------|
+| [Win32.md](Win32.md) | Delphi 13 (37.0) | i386-Win (32-bit) | Win 11 25H2 | on | 9 x 250 ms |
+| [Win64.md](Win64.md) | Delphi 13 (37.0) | x86_64-Win | Win 11 25H2 | on | 9 x 250 ms |
+| [Win64FPC.md](Win64FPC.md) | Free Pascal 3.2.2 | x86_64-Win64 | Win 11 25H2 | `-O3` | 9 x 250 ms |
+| [Linux64.md](Linux64.md) | Delphi 13 (37.0) | x86_64-Linux | Linux Kernel 6.8 | on | 5 x 100 ms |
+| [Linux64FPC.md](Linux64FPC.md) | Free Pascal 3.2.2 | x86_64-Linux | Linux Kernel 6.8 | `-O3` | 5 x 100 ms |
 
 Every run reports the same CPU: an AMD Ryzen 5 3600 (Zen 2, family 23 model 113) with AVX2, BMI2,
 AES-NI, SHA and RDRAND. The logical processor counts differ: 6 on Windows (in a VM), 12 under Delphi on Linux,
