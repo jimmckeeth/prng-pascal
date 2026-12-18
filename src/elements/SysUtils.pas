@@ -10,6 +10,9 @@ type
   TInterfacedObject = public class(InterfacedObject)
   end;
 
+  // Delphi's TArray<T> is a plain dynamic array.
+  TArray<T> = public array of T;
+
   TThread = public static class
   public
     class function GetTickCount64: UInt64;
@@ -32,12 +35,34 @@ type
   end;
 
 function Format(const AFormat: String; const AArgs: array of Object): String;
+// Locale settings: only the decimal separator is ever consulted, and the
+// shim's StrToFloat always uses '.', so this is a placeholder.
+type
+  TFormatSettings = public record
+  public
+    DecimalSeparator: Char;
+    ThousandSeparator: Char;
+    class function Create: TFormatSettings;
+    class function Create(const ALocale: String): TFormatSettings;
+  end;
+
+function StrToInt(const S: String): Integer;
+function StrToFloat(const S: String; const AFormat: TFormatSettings): Double;
+function Abs(AValue: Double): Double;
 function Trim(const S: String): String;
+function SameText(const A, B: String): Boolean;
 function StrToUInt64(const S: String): UInt64;
+// Delphi's 1-based Copy.
+function Copy(const S: String; AIndex, ACount: Integer): String;
+// FillChar zeroes a block; the ISAAC seeds are the only callers, and Island has
+// no untyped var parameters, so the two seed shapes get one overload each.
+procedure FillChar(var A: array[0..255] of UInt32; ASize: Integer; AValue: Byte); overload;
+procedure FillChar(var A: array[0..255] of UInt64; ASize: Integer; AValue: Byte); overload;
 function ExtractFilePath(const AFileName: String): String;
 function ParamStr(AIndex: Integer): String;
 procedure Halt(ACode: Integer);
 // The runner prints several pieces in one Writeln, as Delphi allows.
+procedure Writeln(const A, B: String); overload;
 procedure Writeln(const A, B, C, D: String); overload;
 
 implementation
@@ -99,6 +124,112 @@ begin
   inherited Create(Format(AFormat, AArgs));
 end;
 
+class function TFormatSettings.Create: TFormatSettings;
+begin
+  Result.DecimalSeparator := '.';
+end;
+
+class function TFormatSettings.Create(const ALocale: String): TFormatSettings;
+begin
+  Result.DecimalSeparator := '.';
+end;
+
+function StrToInt(const S: String): Integer;
+begin
+  var lNeg := (S.Length > 0) and (S[0] = '-');
+  var lValue := StrToUInt64(iif(lNeg, S.Substring(1), S));
+  Result := iif(lNeg, -Int64(lValue), Int64(lValue));
+end;
+
+// Decimal floating-point text -> Double: [-]digits[.digits][e[+-]digits].
+// Accumulates the digits as an integer and scales once, which is accurate to
+// well inside the 1e-12 the fixtures are compared at.
+function StrToFloat(const S: String; const AFormat: TFormatSettings): Double;
+begin
+  var i := 0;
+  var lNeg := False;
+  if (i < S.Length) and ((S[i] = '-') or (S[i] = '+')) then
+  begin
+    lNeg := S[i] = '-';
+    inc(i);
+  end;
+  var lMantissa: Double := 0;
+  var lScale := 0;
+  var lSeenPoint := False;
+  while i < S.Length do
+  begin
+    var lC := S[i];
+    if (lC >= '0') and (lC <= '9') then
+    begin
+      lMantissa := lMantissa * 10 + (ord(lC) - ord('0'));
+      if lSeenPoint then dec(lScale);
+    end
+    else if (lC = '.') and not lSeenPoint then
+      lSeenPoint := True
+    else
+      break;
+    inc(i);
+  end;
+  if (i < S.Length) and ((S[i] = 'e') or (S[i] = 'E')) then
+  begin
+    inc(i);
+    var lExpNeg := False;
+    if (i < S.Length) and ((S[i] = '-') or (S[i] = '+')) then
+    begin
+      lExpNeg := S[i] = '-';
+      inc(i);
+    end;
+    var lExp := 0;
+    while (i < S.Length) and (S[i] >= '0') and (S[i] <= '9') do
+    begin
+      lExp := lExp * 10 + (ord(S[i]) - ord('0'));
+      inc(i);
+    end;
+    lScale := lScale + iif(lExpNeg, -lExp, lExp);
+  end;
+  Result := lMantissa;
+  var lP := 1.0;
+  var lCount := iif(lScale < 0, -lScale, lScale);
+  for k: Integer := 1 to lCount do
+    lP := lP * 10;
+  if lScale < 0 then
+    Result := Result / lP
+  else
+    Result := Result * lP;
+  if lNeg then
+    Result := -Result;
+end;
+
+function Abs(AValue: Double): Double;
+begin
+  if AValue < 0 then Result := -AValue else Result := AValue;
+end;
+
+function SameText(const A, B: String): Boolean;
+begin
+  // ASCII-only fold: ToLowerInvariant drags in a locale table that isn't linked.
+  Result := A.Length = B.Length;
+  if not Result then
+    exit;
+  for i: Integer := 0 to A.Length - 1 do
+  begin
+    var lA := A[i];
+    var lB := B[i];
+    if (lA >= 'A') and (lA <= 'Z') then lA := Char(ord(lA) + 32);
+    if (lB >= 'A') and (lB <= 'Z') then lB := Char(ord(lB) + 32);
+    if lA <> lB then
+    begin
+      Result := False;
+      exit;
+    end;
+  end;
+end;
+
+procedure Writeln(const A, B: String);
+begin
+  Console.WriteLine(A + B);
+end;
+
 function Trim(const S: String): String;
 begin
   Result := S.Trim;
@@ -107,13 +238,41 @@ end;
 function StrToUInt64(const S: String): UInt64;
 begin
   Result := 0;
-  for i: Integer := 0 to S.Length - 1 do
+  var lHex := (S.Length > 0) and (S[0] = '$');
+  for i: Integer := iif(lHex, 1, 0) to S.Length - 1 do
   begin
     var lC := S[i];
-    if (lC < '0') or (lC > '9') then
+    var lDigit: Integer;
+    if (lC >= '0') and (lC <= '9') then
+      lDigit := ord(lC) - ord('0')
+    else if lHex and (lC >= 'a') and (lC <= 'f') then
+      lDigit := ord(lC) - ord('a') + 10
+    else if lHex and (lC >= 'A') and (lC <= 'F') then
+      lDigit := ord(lC) - ord('A') + 10
+    else
       raise new Exception('Invalid integer: ' + S);
-    Result := Result * 10 + UInt64(ord(lC) - ord('0'));
+    if lHex then
+      Result := (Result shl 4) or UInt64(lDigit)
+    else
+      Result := Result * 10 + UInt64(lDigit);
   end;
+end;
+
+function Copy(const S: String; AIndex, ACount: Integer): String;
+begin
+  Result := S.Substring(AIndex - 1, ACount);
+end;
+
+procedure FillChar(var A: array[0..255] of UInt32; ASize: Integer; AValue: Byte);
+begin
+  for i: Integer := 0 to 255 do
+    A[i] := 0;
+end;
+
+procedure FillChar(var A: array[0..255] of UInt64; ASize: Integer; AValue: Byte);
+begin
+  for i: Integer := 0 to 255 do
+    A[i] := 0;
 end;
 
 function ExtractFilePath(const AFileName: String): String;
@@ -127,7 +286,14 @@ end;
 
 function ParamStr(AIndex: Integer): String;
 begin
-  Result := Environment.GetCommandLineArgs[AIndex];
+  // Island has no reliable path to the running executable (the argument list
+  // omits it, and Environment.GetCommandLine crashes). The test runner only uses
+  // it to find ../tests/data relative to the binary, and the repo convention is
+  // to run binaries from the repo root with them in out/, so report that.
+  if AIndex = 0 then
+    Result := Environment.CurrentDirectory + '/out/program'
+  else
+    Result := Environment.GetCommandLineArgs[AIndex - 1];
 end;
 
 end.

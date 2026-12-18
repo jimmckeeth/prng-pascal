@@ -1,0 +1,32 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <ProductVersion>3.5</ProductVersion>
+    <RootNamespace>test_isaac64</RootNamespace>
+    <ProjectGuid>{7D1C3B52-4C0E-4B7A-9A53-0F5E2A61D903}</ProjectGuid>
+    <OutputType>Executable</OutputType>
+    <AssemblyName>test_isaac64</AssemblyName>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Mode>Island</Mode>
+    <SubMode>Linux</SubMode>
+    <DelphiCompatibility>True</DelphiCompatibility>
+    <OutputPath>..\..\out</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="gc" />
+    <Reference Include="Island" />
+    <Reference Include="rtl" />
+    <Reference Include="Elements" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SysUtils.pas" />
+    <Compile Include="Classes.pas" />
+    <Compile Include="gen\Main_test_isaac64.pas" />
+    <Compile Include="gen\test_isaac64.pas" />
+    <Compile Include="..\Holon.PRNG.Interfaces.pas" />
+    <Compile Include="..\Holon.PRNG.pas" />
+    <Compile Include="..\Holon.CSPRNG.Core.pas" />
+    <Compile Include="..\Holon.CSPRNG.ISAAC.pas" />
+    <Compile Include="..\..\tests\Holon.CSPRNG.TestRunner.pas" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.targets" />
+</Project>
