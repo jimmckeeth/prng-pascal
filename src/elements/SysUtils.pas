@@ -46,6 +46,7 @@ type
     class function Create(const ALocale: String): TFormatSettings;
   end;
 
+function IntToStr(AValue: Int64): String;
 function StrToInt(const S: String): Integer;
 function StrToFloat(const S: String; const AFormat: TFormatSettings): Double;
 function Abs(AValue: Double): Double;
@@ -132,6 +133,11 @@ end;
 class function TFormatSettings.Create(const ALocale: String): TFormatSettings;
 begin
   Result.DecimalSeparator := '.';
+end;
+
+function IntToStr(AValue: Int64): String;
+begin
+  Result := AValue.ToString;
 end;
 
 function StrToInt(const S: String): Integer;
