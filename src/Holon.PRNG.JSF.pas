@@ -20,6 +20,7 @@ type
   public
     constructor Create(ASeed: UInt64; AVariant: UInt64 = 0);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
   end;
 
 implementation
@@ -76,6 +77,32 @@ begin
   {$IFDEF PRNG_TRACE}TraceValue('FD := D;', UInt64(FD));{$ENDIF}
   Result := D;
   {$IFDEF PRNG_TRACE}TraceValue('Result := D;', UInt64(Result));{$ENDIF}
+end;
+
+procedure TJSF.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  A, B, C, D, E: UInt32;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  A := FA;
+  B := FB;
+  C := FC;
+  D := FD;
+  for i := 0 to High(ABuffer) do
+  begin
+    E := A - RotL32(B, 27);
+    A := B xor RotL32(C, 17);
+    B := C + D;
+    C := D + E;
+    D := E + A;
+    ABuffer[i] := D;
+  end;
+  FA := A;
+  FB := B;
+  FC := C;
+  FD := D;
 end;
 
 end.

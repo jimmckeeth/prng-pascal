@@ -337,7 +337,11 @@ begin
   Result := '"';
   for i := 1 to Length(S) do
   begin
+{$IFDEF OXYGENE}
+    C := S[i - 1];   // Oxygene strings are 0-based
+{$ELSE}
     C := S[i];
+{$ENDIF}
     case C of
       '"':  Result := Result + '\"';
       '\':  Result := Result + '\\';

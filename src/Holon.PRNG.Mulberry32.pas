@@ -20,6 +20,7 @@ type
   public
     constructor Create(ASeed: UInt64; AVariant: UInt64 = 0);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     property State: UInt32 read FState;
   end;
 
@@ -50,6 +51,24 @@ begin
   {$IFDEF PRNG_TRACE}TraceValue('Z := Z xor (Z + (Z xor (Z shr 7)) * (Z or 61));', UInt64(Z));{$ENDIF}
   Result := Z xor (Z shr 14);
   {$IFDEF PRNG_TRACE}TraceValue('Result := Z xor (Z shr 14);', UInt64(Result));{$ENDIF}
+end;
+
+procedure TMulberry32.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  Z, S: UInt32;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  S := FState;
+  for i := 0 to High(ABuffer) do
+  begin
+    S := S + UInt32($6D2B79F5);
+    Z := (S xor (S shr 15)) * (S or 1);
+    Z := Z xor (Z + (Z xor (Z shr 7)) * (Z or 61));
+    ABuffer[i] := Z xor (Z shr 14);
+  end;
+  FState := S;
 end;
 
 end.

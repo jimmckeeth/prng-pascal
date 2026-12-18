@@ -30,6 +30,7 @@ type
   public
     constructor Create(ASeed: UInt64; AParam: UInt64 = 0);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     property State: UInt64 read FState;
     property Increment: UInt64 read FIncrement;
   end;
@@ -82,6 +83,26 @@ begin
   {$IFDEF PRNG_TRACE}TraceValue('Shifted := UInt32(((OldState shr 18) xor OldState) shr 27);', UInt64(Shifted));{$ENDIF}
   Result := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));
   {$IFDEF PRNG_TRACE}TraceValue('Result := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));', UInt64(Result));{$ENDIF}
+end;
+
+procedure TPCG32.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  S, OldState: UInt64; Inc: UInt64; Rot, Shifted: UInt32;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  S := FState;
+  Inc := FIncrement;
+  for i := 0 to High(ABuffer) do
+  begin
+    OldState := S;
+    S := UInt64(S * PCG_MULTIPLIER_64 + Inc);
+    Rot := UInt32(OldState shr 59);
+    Shifted := UInt32(((OldState shr 18) xor OldState) shr 27);
+    ABuffer[i] := (Shifted shr Rot) or (Shifted shl ((32 - Rot) and 31));
+  end;
+  FState := S;
 end;
 
 end.

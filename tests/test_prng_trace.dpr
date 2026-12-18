@@ -34,6 +34,7 @@ var Observer: TObserver; A,B: TCustomPRNG; I,J: Integer;
     Param: UInt64; Actual: UInt32; Scale: Double;
 begin
   Observer := TObserver.Create;
+  Observer.Excerpt := '';  // an unset string field is nil, not '', under Oxygene
   try
     A := TXorshift.Create(1);
     try

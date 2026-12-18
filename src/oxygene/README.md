@@ -16,7 +16,7 @@ walking up from the working directory.
 
 `./test-all.sh` builds and runs every test project on Linux64 and fails if any
 does not pass (`test_prng_all`, `_provider`, `_streams`, `_optimizations`,
-`test_isaac`, `_isaac64`, `_vandercorput`, `_halton`). By hand:
+`test_isaac`, `_isaac64`, `_vandercorput`, `_halton`, `test_prng_trace`). By hand:
 
 ```sh
 cd src/oxygene
@@ -28,7 +28,7 @@ cd ../.. && ./out/Ubuntu/x86_64/test_prng_provider
 `test_prng_all` needs no conversion step (it builds from the `.dpr` directly);
 everything else needs `dpr2unit.py` first. `gen/` is git-ignored. `mkproj.sh name
 guid-suffix files...` writes a `.elements` project (the extension is Elements' own).
-Not ported: `test_prng_bench` (the `Holon.PRNG.Bench.*` units) and `test_prng_trace`.
+`test_prng_trace` builds with `PRNG_TRACE` defined in its project; `test_prng_bench` (the unit tests of the `Holon.PRNG.Bench.*` units) is the one test not ported, but `prng_bench` itself is (below).
 
 For Windows, change `SubMode` to `Windows` and add `<Architecture>i386</Architecture>`
 or `<Architecture>x86_64</Architecture>`; build on the Windows machine.
@@ -67,53 +67,101 @@ fails with `Unknown identifier`; add it to the shim.
 
 ## Benchmark
 
-`samples/algos/bench_prng.dpr` times every registered generator three ways, plus
-the RTL's own `Random`:
+Two programs, both run on the same CPU as the Delphi and FPC builds (an AMD
+Ryzen 5 3600: the Windows VM and `mint-elite`; the dev laptop has a different CPU
+and its numbers are not used). Delphi is 13 (`-$O+`, Release), FPC 3.2.2 (`-O3`
+for `prng_bench`, `-O2` for the call-path program), Oxygene is Elements
+14.0.0.3165 Release. The raw results are in
+[`samples/benchmark/`](../../samples/benchmark/README.md): one report per
+platform and compiler (`Linux64oxy.md`, `Win32oxy.md`, `Win64oxy.md` next to the
+Delphi and FPC ones), `call-paths/` for the program below, and `results.csv` with
+every figure in one file. `samples/benchmark/make_tables.py` regenerates the
+tables from them.
+
+### `prng_bench` (the cross-compiler benchmark)
+
+`samples/benchmark/cli/prng_bench.dpr` and its `Holon.PRNG.Bench.*` units build
+unchanged apart from three small portability edits in the sample (a method called
+`Result`, a 1-based string index, and the Delphi-only `Random32Proc` row; see
+`oxygene.md`). `Holon.CPUInfo.pas` and `Holon.PRNG.Bench.Platform.pas` here shadow
+the originals: Island has no CPUID, so the CPU line comes from the OS and there are
+no feature flags. Build and run:
+
+```sh
+cd src/oxygene
+python3 dpr2unit.py ../../samples/benchmark/cli/prng_bench.dpr gen/prng_bench.pas gen/Main_prng_bench.pas
+ebuild prng_bench.elements --output-folder:../../out
+../../out/Ubuntu/x86_64/prng_bench --md-file ../../samples/benchmark/Linux64oxy.md --csv Linux64oxy.csv
+```
+
+Geometric mean of `next32` over the 26 library generators (ns per call through
+`TCustomPRNG.Next`):
+
+| | Linux64 | Win64 | Win32 |
+|---|---:|---:|---:|
+| Delphi 13 | 5.07 | 7.67 | 15.25 |
+| FPC 3.2.2 | 5.67 | 7.02 | |
+| Oxygene | 5.52 | 6.41 | 10.96 |
+| Oxygene / Delphi | 1.09 | 0.84 | 0.72 |
+| Oxygene / FPC | 0.98 | 0.91 | |
+
+Oxygene's call cost is the same as the others' on Linux (within 10%), and it is
+ahead on Windows, most of all on Win32, where Delphi has no native 64-bit multiply
+(Squares 9.8 ns against 23.9). The Windows rows are noisy (the median `+/-%` is
+12% to 14% on the VM), so treat a gap under about 15% as a tie. Oxygene is slower
+than the others where its code is: 64-bit `mod` on Win32 (Blum Blum Shub 768 ns
+against Delphi's 329 in the call-path program), and Xoroshiro128+, Squares and
+LXM on Linux (3.5 to 4.1 ns against 2.3 to 3.8).
+
+### The call paths: `samples/algos/bench_prng.dpr`
+
+Times every registered generator three ways, plus the RTL's own `Random`:
 
 | path | what it measures |
 |---|---|
-| `class` | `Next` through a `TCustomPRNG` reference: one virtual call, no interface. This is the like-for-like comparison with the RTL's `Random` (a plain routine), and what `samples/benchmark/cli/prng_bench` measures. |
+| `class` | `Next` through a `TCustomPRNG` reference: one virtual call, no interface. This is the like-for-like comparison with the RTL's `Random` (a plain routine), and what `prng_bench` measures. |
 | `iface` | `Next` through `IPRNG`, as `Holon.PRNG.Provider` hands generators out. |
 | `fill` | `IPRNG.Fill` over a 1024-value buffer: one interface call per 1024 draws, reported per draw. |
 
 At least 300 ms per figure, one run each, so differences under about 20% are
 noise. The program also folds the first 100,000 draws of every generator into a
 checksum and halts if the three paths disagree; the checksums are **identical in
-all six builds for all 26 generators**. (`samples/benchmark/cli/prng_bench` is the
-full cross-compiler benchmark; it has not been ported.)
-
-The Windows VM and the dev laptop have different CPUs, so every number below was
-measured on the Linux host `mint-elite` (FPC 3.2.2) or on the Windows VM running
-on the same CPU, an AMD Ryzen 5 3600. Delphi is 13 (`-$O+`, Release);
-Oxygene is Elements 14.0.0.3165 Release.
+all six builds for all 26 generators**.
 
 | geometric mean, ns per draw | FPC 3.2.2 Linux64 | Oxygene Linux64 | Delphi 13 Win32 | Oxygene Win32 | Delphi 13 Win64 | Oxygene Win64 |
 |---|---:|---:|---:|---:|---:|---:|
-| class-typed `Next` | 4.69 | 4.60 | 10.12 | 8.34 | 5.81 | 6.04 |
-| `IPRNG.Next` | 4.88 | 9.14 | 29.13 | 13.16 | 6.17 | 11.18 |
-| `IPRNG.Fill` (1024) | 4.78 | 4.66 | 10.12 | 8.35 | 5.97 | 5.82 |
-| RTL `Random(MaxInt)` | 5.31 | 3.51 | 3.25 | 3.89 | 3.06 | 4.38 |
+| class-typed `Next` | 4.78 | 4.62 | 9.72 | 7.82 | 5.91 | 5.51 |
+| `IPRNG.Next` | 4.89 | 9.23 | 27.36 | 13.54 | 6.13 | 11.04 |
+| `IPRNG.Fill` (1024) | 3.84 | 3.61 | 8.46 | 6.43 | 4.75 | 4.43 |
+| RTL `Random(MaxInt)` | 5.53 | 3.57 | 3.22 | 4.03 | 2.77 | 4.44 |
 
 Reading it:
 
 - **Called the direct way, Oxygene is level with the other compilers** on 64-bit
-  (class-typed geometric-mean ratio 0.98 against FPC on Linux, 1.04 against Delphi
-  on Win64) and **18% faster than Delphi on Win32** (0.82), where Delphi has no
-  native 64-bit multiply. The generators' own code is not the bottleneck.
-- **Through `IPRNG`, Oxygene is about 1.8× slower** on 64-bit (1.87 against FPC,
-  1.81 against Delphi Win64). FPC and Delphi Win64 pay almost nothing for an
-  interface call (4% and 6% over a class call); Oxygene pays about 4 ns, roughly
-  doubling the cost of a cheap generator. Delphi Win32 is also slow here (interface
-  2.9× its class call); Oxygene's Win32 interface cost is 1.6×, so it is still
-  ahead of Delphi Win32 (0.45).
-- **`IPRNG.Fill` removes the difference completely**: its geometric mean matches
-  the class-typed one on every build (within 1-4%). Where an `IPRNG` has to be used,
-  `Fill` gets the direct speed back.
-- **The RTL's `Random` is a plain routine** at 3-5 ns. A class-typed generator
-  beats it for the cheap algorithms (SplitMix 2.2 ns, Mulberry32 2.3, PCG 2.8 on
-  Oxygene Linux) and loses to it for the heavy ones (BBS, LFSR, RCB, ACORN).
+  (class-typed ratio 0.97 against FPC on Linux, 0.93 against Delphi on Win64) and
+  **20% faster than Delphi on Win32** (0.80). The generators' own code is not the
+  bottleneck.
+- **Through `IPRNG`, Oxygene is about 1.8 times slower** on 64-bit (1.89 against
+  FPC, 1.80 against Delphi Win64). FPC and Delphi Win64 pay 2% and 4% for an
+  interface call; Oxygene pays 100%, about 4.5 ns, doubling the cost of a cheap
+  generator. Delphi Win32 is also slow here (interface 2.8 times its class call);
+  Oxygene's Win32 interface cost is 1.7 times, so it is ahead of Delphi Win32 (0.49).
+- **`IPRNG.Fill` removes the difference, and with the inlined overrides it beats
+  the per-call path.** The default `TCustomPRNG.Fill` loops over `Next`, which is
+  the class-typed speed (over the 18 generators without an override the geometric mean is
+  within 7% of the class-typed one on every build). SplitMix, Mulberry32, Xoroshiro128+,
+  xorshiftr+, JSF, PCG32, MWC and Squares override it with the state held in
+  locals across the loop, no per-draw virtual call. Over those eight the geometric
+  mean falls from 2.89 to 1.27 ns on Oxygene Linux (2.63 to 1.29 on FPC), from
+  3.38 to 1.52 on Oxygene Win64 (3.40 to 1.58 on Delphi), and from 4.95 to 2.23 on
+  Oxygene Win32 (6.88 to 4.89 on Delphi). Mulberry32 goes from 2.28 to 0.41 ns on
+  Oxygene Linux, about 9 times faster than the RTL's `Random`. Squares gains almost
+  nothing (its work is the four multiplies).
+- **The RTL's `Random` is a plain routine** at 3 to 5 ns. A class-typed generator
+  beats it for the cheap algorithms and loses to it for the heavy ones (BBS,
+  LFSR, RCB, ACORN); `Fill` beats it for most of them.
 - Generators with real work dominate the call cost and Oxygene wins several:
-  LFSR 35 ns against FPC's 48, RCB 21 against 24, SWB 3.4 against 7.7 (Linux).
+  LFSR 35 ns against FPC's 48, RCB 21 against 25, SWB 3.4 against 7.8 (Linux).
 
 ### Why the interface path costs more on Oxygene
 
@@ -124,13 +172,14 @@ interface pointer, and jumps to a per-interface stub that makes the final vtable
 call. FPC and Delphi index a fixed slot. `samples/algos/bench_calls.dpr` isolates
 it (xorshift32, ns per draw, same CPU):
 
-| path | FPC | Oxygene |
-|---|---|---|
-| inline in the loop | 1.55 | 1.54 |
-| class-typed reference | 3.22 | 3.23 |
-| `IPRNG` reference | 3.22 | 7.21 |
+| path | FPC Linux64 | Oxygene Linux64 | Delphi Win64 | Oxygene Win64 | Delphi Win32 | Oxygene Win32 |
+|---|---:|---:|---:|---:|---:|---:|
+| inline in the loop | 1.57 | 1.53 | 1.81 | 2.26 | 1.87 | 1.95 |
+| class-typed reference | 3.28 | 3.20 | 4.96 | 4.55 | 3.59 | 3.63 |
+| `IPRNG` reference | 3.26 | 7.16 | 3.90 | 7.98 | 15.61 | 10.00 |
 
-The same pattern shows on Win64. The details and a suggested fix are in
+The Delphi Win64 class figure is above its interface one; single runs on the VM
+are that noisy. The pattern is the same on every 64-bit build. The details and a suggested fix are in
 `oxygene.md`.
 
 ### Per-generator figures (ns per draw)
@@ -139,63 +188,63 @@ Class-typed `Next`:
 
 | generator | FPC 3.2.2 Linux64 | Oxygene Linux64 | Delphi 13 Win32 | Oxygene Win32 | Delphi 13 Win64 | Oxygene Win64 |
 |---|---:|---:|---:|---:|---:|---:|
-| middle_square | 8.4 | 8.4 | 14.8 | 17.3 | 9.2 | 12.7 |
-| lehmer | 3.0 | 3.5 | 8.7 | 8.8 | 3.4 | 5.5 |
-| lcg | 3.0 | 3.0 | 9.4 | 6.8 | 3.8 | 4.0 |
-| lfg | 2.8 | 3.2 | 4.3 | 5.2 | 3.3 | 4.6 |
-| lfsr | 47.9 | 34.9 | 54.0 | 38.5 | 47.4 | 47.9 |
-| bbs | 131.7 | 128.3 | 252.3 | 780.0 | 208.0 | 152.8 |
-| acorn | 8.2 | 6.8 | 23.3 | 19.7 | 10.1 | 9.8 |
-| mixmax | 5.4 | 3.9 | 17.0 | 9.6 | 6.7 | 5.4 |
-| awc | 3.1 | 3.2 | 3.7 | 4.0 | 4.2 | 4.2 |
-| swb | 7.7 | 3.4 | 11.8 | 4.0 | 7.8 | 4.1 |
-| kiss | 3.5 | 3.6 | 5.2 | 5.0 | 4.7 | 3.6 |
-| mwc | 3.1 | 2.9 | 6.0 | 4.4 | 3.4 | 4.4 |
-| cmwc | 3.4 | 2.9 | 5.6 | 6.5 | 4.1 | 4.7 |
-| mt19937 | 3.6 | 2.8 | 5.1 | 4.3 | 4.4 | 3.8 |
-| xorshift | 3.2 | 3.2 | 3.7 | 3.7 | 3.3 | 5.0 |
-| jsf | 2.7 | 3.3 | 4.8 | 3.9 | 3.5 | 4.1 |
-| splitmix | 2.0 | 2.2 | 8.3 | 8.0 | 2.1 | 3.5 |
-| pcg32 | 2.7 | 2.8 | 5.9 | 5.4 | 3.6 | 3.7 |
-| rcb | 24.1 | 20.8 | 31.8 | 19.5 | 28.7 | 19.7 |
-| mulberry32 | 2.3 | 2.3 | 2.6 | 3.2 | 2.8 | 3.5 |
-| msws | 3.0 | 3.5 | 7.2 | 4.2 | 4.6 | 4.6 |
-| xorshiftr_plus | 2.6 | 2.7 | 6.0 | 6.4 | 3.1 | 3.3 |
-| xoroshiro128plus | 2.8 | 3.4 | 9.8 | 5.7 | 3.7 | 3.7 |
-| squares | 2.3 | 3.9 | 23.4 | 7.5 | 4.1 | 4.5 |
-| lxm | 3.5 | 4.2 | 21.7 | 10.4 | 4.9 | 5.2 |
-| cwg | 3.3 | 3.5 | 8.3 | 6.0 | 3.8 | 3.5 |
+| middle_square | 8.6 | 8.7 | 13.3 | 13.8 | 14.4 | 12.8 |
+| lehmer | 3.1 | 3.6 | 7.7 | 7.5 | 3.5 | 4.2 |
+| lcg | 3.0 | 3.1 | 7.0 | 4.7 | 4.2 | 3.5 |
+| lfg | 2.8 | 3.2 | 4.6 | 4.2 | 3.1 | 3.2 |
+| lfsr | 48.5 | 35.1 | 44.7 | 50.8 | 48.1 | 39.5 |
+| bbs | 127.5 | 131.3 | 329.0 | 767.5 | 156.0 | 143.3 |
+| acorn | 8.7 | 7.0 | 19.2 | 19.0 | 9.1 | 9.3 |
+| mixmax | 5.5 | 3.9 | 11.8 | 7.5 | 5.4 | 4.2 |
+| awc | 3.1 | 3.3 | 4.4 | 4.2 | 3.7 | 4.4 |
+| swb | 7.8 | 3.4 | 11.6 | 4.6 | 7.8 | 4.8 |
+| kiss | 3.5 | 3.6 | 4.2 | 5.5 | 5.7 | 4.2 |
+| mwc | 3.2 | 2.9 | 4.6 | 3.9 | 5.2 | 3.4 |
+| cmwc | 3.4 | 2.9 | 5.3 | 5.1 | 4.0 | 3.5 |
+| mt19937 | 3.6 | 2.8 | 4.3 | 3.5 | 4.0 | 3.8 |
+| xorshift | 3.2 | 3.3 | 3.4 | 3.9 | 4.1 | 3.7 |
+| jsf | 2.8 | 3.4 | 4.1 | 3.4 | 3.2 | 3.9 |
+| splitmix | 2.2 | 2.2 | 8.9 | 7.0 | 2.3 | 2.4 |
+| pcg32 | 2.8 | 2.8 | 7.1 | 4.4 | 3.3 | 2.8 |
+| rcb | 25.4 | 20.8 | 40.5 | 22.3 | 29.4 | 19.9 |
+| mulberry32 | 2.4 | 2.3 | 2.8 | 3.0 | 3.8 | 2.8 |
+| msws | 3.0 | 3.5 | 9.3 | 4.2 | 4.0 | 3.9 |
+| xorshiftr_plus | 2.5 | 2.7 | 6.3 | 5.0 | 2.8 | 2.9 |
+| xoroshiro128plus | 2.8 | 3.5 | 10.8 | 7.7 | 3.4 | 5.1 |
+| squares | 2.4 | 3.9 | 21.9 | 7.7 | 3.7 | 4.6 |
+| lxm | 3.6 | 4.2 | 15.9 | 10.3 | 5.0 | 6.3 |
+| cwg | 3.4 | 3.4 | 8.9 | 5.8 | 4.2 | 3.8 |
 
 <details><summary>Through <code>IPRNG.Next</code></summary>
 
 | generator | FPC 3.2.2 Linux64 | Oxygene Linux64 | Delphi 13 Win32 | Oxygene Win32 | Delphi 13 Win64 | Oxygene Win64 |
 |---|---:|---:|---:|---:|---:|---:|
-| middle_square | 8.4 | 13.8 | 28.6 | 17.1 | 9.4 | 18.5 |
-| lehmer | 3.0 | 6.9 | 20.2 | 12.0 | 3.6 | 9.1 |
-| lcg | 3.0 | 6.9 | 28.9 | 9.6 | 3.5 | 7.1 |
-| lfg | 3.1 | 6.9 | 22.5 | 7.5 | 4.8 | 10.9 |
-| lfsr | 48.4 | 35.5 | 62.4 | 60.4 | 51.1 | 41.5 |
-| bbs | 126.7 | 135.7 | 252.3 | 765.0 | 164.2 | 179.4 |
-| acorn | 9.4 | 9.2 | 29.0 | 22.9 | 10.2 | 11.2 |
-| mixmax | 5.7 | 8.4 | 31.2 | 14.7 | 7.0 | 12.8 |
-| awc | 3.3 | 7.0 | 22.8 | 8.6 | 4.4 | 7.5 |
-| swb | 8.2 | 7.0 | 28.4 | 8.0 | 10.6 | 8.4 |
-| kiss | 3.5 | 7.0 | 23.5 | 8.3 | 4.6 | 7.5 |
-| mwc | 3.2 | 7.0 | 27.9 | 7.3 | 4.2 | 8.4 |
-| cmwc | 3.4 | 7.0 | 23.2 | 8.5 | 4.4 | 8.0 |
-| mt19937 | 3.9 | 7.2 | 19.6 | 9.0 | 5.2 | 10.0 |
-| xorshift | 3.3 | 7.2 | 19.1 | 8.7 | 4.4 | 9.7 |
-| jsf | 2.8 | 7.0 | 24.2 | 8.4 | 3.5 | 8.4 |
-| splitmix | 2.3 | 7.0 | 23.7 | 8.8 | 2.4 | 8.7 |
-| pcg32 | 2.7 | 7.0 | 25.2 | 8.7 | 3.3 | 8.6 |
-| rcb | 24.5 | 21.6 | 65.2 | 29.3 | 25.8 | 24.2 |
-| mulberry32 | 2.5 | 7.1 | 18.4 | 8.5 | 3.3 | 8.6 |
-| msws | 3.0 | 7.0 | 19.9 | 9.8 | 4.3 | 7.3 |
-| xorshiftr_plus | 2.6 | 7.0 | 21.1 | 7.8 | 2.7 | 8.1 |
-| xoroshiro128plus | 2.9 | 7.0 | 24.3 | 11.7 | 3.3 | 8.1 |
-| squares | 2.7 | 7.1 | 35.0 | 10.5 | 5.9 | 10.8 |
-| lxm | 3.8 | 7.1 | 41.2 | 14.5 | 6.4 | 8.5 |
-| cwg | 3.2 | 7.0 | 23.6 | 8.9 | 3.3 | 7.2 |
+| middle_square | 8.5 | 14.1 | 26.0 | 17.6 | 11.7 | 17.2 |
+| lehmer | 3.0 | 7.1 | 21.9 | 10.8 | 3.5 | 7.6 |
+| lcg | 3.1 | 7.2 | 26.4 | 8.2 | 3.9 | 8.8 |
+| lfg | 3.1 | 7.1 | 18.0 | 8.8 | 3.4 | 7.0 |
+| lfsr | 48.4 | 36.1 | 55.7 | 52.2 | 54.7 | 38.2 |
+| bbs | 127.1 | 138.2 | 313.0 | 1110.0 | 183.5 | 139.1 |
+| acorn | 8.4 | 9.8 | 34.4 | 21.1 | 9.8 | 15.8 |
+| mixmax | 5.7 | 8.6 | 34.7 | 15.0 | 6.2 | 12.3 |
+| awc | 3.2 | 7.0 | 18.6 | 7.3 | 4.7 | 7.8 |
+| swb | 8.2 | 7.0 | 27.6 | 10.2 | 8.6 | 8.8 |
+| kiss | 3.5 | 7.0 | 17.9 | 8.2 | 5.4 | 10.9 |
+| mwc | 3.3 | 7.0 | 30.3 | 8.3 | 5.0 | 7.1 |
+| cmwc | 3.4 | 7.0 | 24.1 | 8.1 | 3.4 | 8.6 |
+| mt19937 | 3.9 | 7.3 | 17.7 | 8.6 | 4.2 | 9.8 |
+| xorshift | 3.3 | 7.2 | 14.7 | 9.6 | 4.2 | 7.5 |
+| jsf | 2.7 | 7.1 | 17.4 | 7.7 | 3.1 | 10.4 |
+| splitmix | 2.3 | 7.0 | 29.8 | 10.9 | 2.9 | 7.2 |
+| pcg32 | 2.8 | 7.0 | 25.6 | 9.6 | 3.1 | 8.1 |
+| rcb | 25.8 | 21.8 | 46.0 | 24.8 | 31.6 | 24.6 |
+| mulberry32 | 2.5 | 7.0 | 11.6 | 9.6 | 3.0 | 8.9 |
+| msws | 3.0 | 7.0 | 22.5 | 10.7 | 4.4 | 7.8 |
+| xorshiftr_plus | 2.6 | 7.0 | 19.0 | 9.3 | 3.0 | 7.8 |
+| xoroshiro128plus | 2.8 | 7.0 | 21.1 | 12.2 | 3.6 | 9.4 |
+| squares | 2.9 | 7.1 | 36.7 | 10.7 | 6.2 | 8.8 |
+| lxm | 3.8 | 7.0 | 38.2 | 14.0 | 5.1 | 8.0 |
+| cwg | 3.3 | 7.2 | 26.2 | 8.8 | 3.8 | 8.7 |
 
 </details>
 
@@ -203,31 +252,31 @@ Class-typed `Next`:
 
 | generator | FPC 3.2.2 Linux64 | Oxygene Linux64 | Delphi 13 Win32 | Oxygene Win32 | Delphi 13 Win64 | Oxygene Win64 |
 |---|---:|---:|---:|---:|---:|---:|
-| middle_square | 8.5 | 8.5 | 13.9 | 12.6 | 11.6 | 11.1 |
-| lehmer | 3.0 | 3.6 | 6.0 | 8.1 | 3.5 | 4.2 |
-| lcg | 3.0 | 3.0 | 9.0 | 4.9 | 3.6 | 4.1 |
-| lfg | 2.9 | 3.1 | 3.0 | 4.3 | 3.4 | 4.1 |
-| lfsr | 48.7 | 34.8 | 43.2 | 52.6 | 54.3 | 35.2 |
-| bbs | 126.7 | 129.2 | 262.6 | 781.2 | 165.3 | 139.6 |
-| acorn | 8.2 | 6.9 | 22.1 | 17.6 | 10.0 | 9.9 |
-| mixmax | 5.5 | 3.9 | 15.4 | 9.8 | 5.0 | 5.2 |
-| awc | 3.1 | 3.3 | 4.6 | 4.4 | 4.2 | 3.9 |
-| swb | 7.7 | 3.5 | 10.9 | 4.8 | 10.9 | 3.9 |
-| kiss | 3.5 | 3.6 | 4.8 | 4.7 | 3.6 | 4.5 |
-| mwc | 3.4 | 3.1 | 4.6 | 4.0 | 4.4 | 3.0 |
-| cmwc | 3.4 | 3.0 | 7.1 | 8.3 | 4.5 | 3.5 |
-| mt19937 | 3.6 | 2.8 | 4.0 | 4.5 | 5.0 | 3.5 |
-| xorshift | 3.2 | 3.4 | 4.1 | 4.7 | 3.5 | 5.8 |
-| jsf | 2.7 | 3.4 | 5.0 | 4.2 | 3.6 | 3.9 |
-| splitmix | 2.2 | 2.2 | 11.5 | 6.8 | 2.6 | 2.4 |
-| pcg32 | 2.8 | 2.8 | 7.2 | 5.1 | 3.5 | 4.8 |
-| rcb | 24.4 | 20.6 | 39.3 | 28.5 | 37.5 | 19.6 |
-| mulberry32 | 2.4 | 2.3 | 3.0 | 2.8 | 2.4 | 3.0 |
-| msws | 3.0 | 3.5 | 6.4 | 4.2 | 3.8 | 4.4 |
-| xorshiftr_plus | 2.6 | 2.8 | 9.5 | 4.2 | 2.6 | 4.2 |
-| xoroshiro128plus | 2.9 | 3.5 | 11.7 | 7.0 | 3.7 | 5.5 |
-| squares | 2.5 | 4.0 | 22.0 | 8.0 | 5.0 | 5.5 |
-| lxm | 3.5 | 4.2 | 21.8 | 14.6 | 6.0 | 4.1 |
-| cwg | 3.2 | 3.5 | 7.2 | 5.4 | 3.7 | 4.7 |
+| middle_square | 8.6 | 8.7 | 12.6 | 12.0 | 11.4 | 12.2 |
+| lehmer | 3.1 | 3.6 | 6.4 | 6.4 | 3.9 | 4.0 |
+| lcg | 3.1 | 3.0 | 7.2 | 6.1 | 3.7 | 4.0 |
+| lfg | 2.9 | 3.2 | 3.0 | 4.3 | 3.7 | 4.1 |
+| lfsr | 48.1 | 35.5 | 47.0 | 47.9 | 39.4 | 40.8 |
+| bbs | 127.1 | 131.3 | 314.8 | 916.1 | 157.6 | 190.0 |
+| acorn | 8.2 | 7.0 | 19.6 | 17.8 | 9.5 | 9.4 |
+| mixmax | 5.6 | 3.9 | 14.8 | 9.4 | 6.6 | 5.1 |
+| awc | 3.1 | 3.3 | 4.5 | 4.7 | 3.7 | 5.3 |
+| swb | 7.8 | 3.4 | 8.4 | 5.4 | 8.6 | 4.2 |
+| kiss | 3.5 | 3.6 | 4.2 | 5.4 | 4.3 | 4.8 |
+| mwc | 1.3 | 1.0 | 3.4 | 2.2 | 1.7 | 1.3 |
+| cmwc | 3.4 | 3.0 | 5.3 | 6.0 | 3.9 | 3.7 |
+| mt19937 | 3.6 | 2.8 | 3.9 | 3.6 | 4.8 | 4.1 |
+| xorshift | 3.3 | 3.5 | 3.5 | 3.5 | 5.0 | 3.6 |
+| jsf | 0.9 | 1.8 | 1.6 | 1.7 | 1.3 | 2.0 |
+| splitmix | 1.2 | 1.3 | 7.8 | 1.7 | 1.6 | 1.3 |
+| pcg32 | 1.5 | 1.2 | 5.1 | 2.6 | 1.3 | 1.3 |
+| rcb | 25.3 | 20.7 | 37.4 | 25.9 | 34.9 | 18.9 |
+| mulberry32 | 1.4 | 0.4 | 2.1 | 0.8 | 1.5 | 0.6 |
+| msws | 3.0 | 3.5 | 8.1 | 6.2 | 4.5 | 4.4 |
+| xorshiftr_plus | 1.0 | 1.0 | 4.0 | 3.0 | 0.9 | 1.1 |
+| xoroshiro128plus | 1.2 | 1.8 | 7.4 | 4.5 | 2.1 | 1.9 |
+| squares | 2.2 | 3.4 | 24.6 | 3.5 | 3.0 | 5.5 |
+| lxm | 3.6 | 4.1 | 17.5 | 12.1 | 5.8 | 4.5 |
+| cwg | 3.3 | 3.5 | 8.6 | 5.7 | 3.7 | 3.6 |
 
 </details>

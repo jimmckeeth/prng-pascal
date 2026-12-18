@@ -519,6 +519,7 @@ begin
         Dec(ACount);
       end;
 {$ELSE}
+  {$IFNDEF OXYGENE}
   {$IF CompilerVersion >= 33}
     rmRandom32Proc:
       while ACount > 0 do
@@ -527,6 +528,7 @@ begin
         Dec(ACount);
       end;
   {$IFEND}
+  {$ENDIF}
 {$ENDIF}
   end;
   Result := Acc;
@@ -967,14 +969,21 @@ begin
   ACatalog.Add(TRTLSubject.Create(rmRandomInt64, 'RTL Random', 'Int64',
     'System.Random(High(Int64))', False, 'FPC: two MT19937 draws per call'));
 {$ELSE}
+{$IFDEF OXYGENE}
+  ACatalog.Add(TRTLSubject.Create(rmRandomInt, 'RTL Random', 'Integer',
+    'Random(MaxInt)', True, 'Oxygene: the Elements RTL Random class; 31-bit range'));
+{$ELSE}
   ACatalog.Add(TRTLSubject.Create(rmRandomInt, 'RTL Random', 'Integer',
     'System.Random(MaxInt)', True, 'Delphi: 32-bit LCG behind it; 31-bit range'));
+{$ENDIF}
   ACatalog.Add(TRTLSubject.Create(rmRandomFloat, 'RTL Random', 'Float',
     'System.Random', True, 'Extended/Double in [0, 1)'));
+  {$IFNDEF OXYGENE}
   {$IF CompilerVersion >= 33}
   ACatalog.Add(TRTLSubject.Create(rmRandom32Proc, 'RTL Random', 'Random32Proc',
     'System.Random32Proc', False, 'the raw 32-bit hook (Delphi 10.3+)'));
   {$IFEND}
+  {$ENDIF}
 {$ENDIF}
 
   // The library, in the order of README.md's master table.

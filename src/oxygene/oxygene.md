@@ -16,12 +16,14 @@ Everything below was reproduced with **Elements 14.0.0.3165 (develop, 20261204)*
 `DelphiCompatibility=True` and `Mode=Island`. Sources referenced are in this
 repository; paths are relative to the repo root.
 
-Contents: [1. Performance](#1-performance-interface-calls) ·
-[2. Compiler and language issues](#2-compiler-and-language-issues) ·
-[3. Library and platform gaps](#3-library-and-platform-gaps) ·
-[4. Tooling](#4-tooling-and-packaging) ·
-[5. The Delphi-DCU route](#5-the-delphi-dcu-route-island--delphi-rtl) ·
-[6. What worked well](#6-what-worked-well)
+Contents: 
+
+* [1. Performance](#1-performance-interface-calls) 
+* [2. Compiler and language issues](#2-compiler-and-language-issues) 
+* [3. Library and platform gaps](#3-library-and-platform-gaps) 
+* [4. Tooling](#4-tooling-and-packaging) 
+* [5. The Delphi-DCU route](#5-the-delphi-dcu-route-island--delphi-rtl) 
+* [6. What worked well](#6-what-worked-well)
 
 ---
 
@@ -307,6 +309,29 @@ is internal, it may not need to be visible; if it is meant to be public, it has 
 discoverable surface.
 
 ---
+
+### 3.4 Smaller surprises met porting the benchmark and trace test
+
+- A method named `Result` clashes with the `result` keyword.
+- Strings are 0-based; a unit written with Delphi's 1-based `S[i]` throws
+  `IndexOutOfRangeException` at runtime, not at compile time.
+- A string field that was never assigned is `nil`, not `''`, so `Excerpt <> ''` or
+  `Pos(...)` on it raises a `NullReferenceException`.
+- `File.ReadText('/proc/cpuinfo')` returns an empty string (the reported size is 0);
+  `FileStream` reads it.
+- `NativeInt(obj)` reinterprets the object reference rather than unboxing it; only `as`
+  unboxes.
+- `Console` has no stderr. `Environment.GetEnvironmentVariable` does not exist (the
+  `EnvironmentVariable['X']` indexer does).
+- A global with an initializer (`GCached: Boolean := False`) is not initialized if unit
+  initialization does not run.
+- `{$IF CompilerVersion ...}` fails to parse.
+- Internal error "Invalid cast record" in LLVM codegen: in the DelphiRTL library,
+  `result := <implicit String to DelphiString conversion>` inside `UpperCase` crashes
+  the compiler. `result := S; result.fData := S.fData.ToUpper;` builds.
+- Inside a library compiled for Island, calling `ToString`, `GetType.Name` or `is` on an
+  element of an `array of Object` argument crashes with a null function pointer (the same
+  code in the calling program works). Found while trying DelphiRTL as the shim; unresolved.
 
 ## 4. Tooling and packaging
 

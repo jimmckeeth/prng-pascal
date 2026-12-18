@@ -29,6 +29,7 @@ type
   public
     constructor Create(ASeed: UInt64; AVariant: UInt64 = 0);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     // Inline, so Next (and any caller holding the concrete class) does not pay
     // a second call on top of the virtual one.
     function Next64: UInt64; inline;
@@ -79,6 +80,29 @@ function TXorshiftRPlus.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
   {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
+end;
+
+procedure TXorshiftRPlus.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  X, Y, S0: UInt64;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  S0 := FS0;
+  Y := FS1;
+  for i := 0 to High(ABuffer) do
+  begin
+    X := S0;
+    S0 := Y;
+    X := X xor (X shl 23);
+    X := X xor (X shr 17);
+    X := X xor Y;
+    Y := X + S0;
+    ABuffer[i] := UInt32(X shr 32);
+  end;
+  FS0 := S0;
+  FS1 := Y;
 end;
 
 end.

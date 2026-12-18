@@ -8,7 +8,7 @@ root=$(cd "$here/../.." && pwd)
 cd "$here" && mkdir -p gen
 fail=0
 for p in test_prng_all test_prng_provider test_prng_streams test_prng_optimizations \
-         test_isaac test_isaac64 test_vandercorput test_halton "$@"; do
+         test_isaac test_isaac64 test_vandercorput test_halton test_prng_trace "$@"; do
   [ "$p" != test_prng_all ] && python3 dpr2unit.py "$root/tests/$p.dpr" "gen/$p.pas" "gen/Main_$p.pas"
   bin="$root/out/Ubuntu/x86_64/$p"
   rm -f "$bin"
