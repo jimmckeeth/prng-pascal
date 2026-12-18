@@ -18,6 +18,11 @@ type
     ['{72DB3299-3F1D-49D8-BECC-FC3FD5BF97D8}']
     function Next: UInt32;
     procedure Randomize;
+    // Fills ABuffer with successive draws, exactly as Length(ABuffer) calls to
+    // Next would. One interface call instead of one per draw: where interface
+    // dispatch costs more than a virtual call (Oxygene's Island back end, by
+    // about 4 ns) this is the way to take many values through an IPRNG.
+    procedure Fill(var ABuffer: array of UInt32);
   end;
 
 implementation

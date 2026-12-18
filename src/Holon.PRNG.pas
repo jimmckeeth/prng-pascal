@@ -31,6 +31,9 @@ type
     property OnTrace: TPRNGTraceEvent read FOnTrace write FOnTrace;
     procedure Randomize; virtual;
     function Next: UInt32; virtual; abstract;
+    // Default: Next in a loop (a virtual call per draw, no interface dispatch).
+    // A generator may override it with a loop over its own state.
+    procedure Fill(var ABuffer: array of UInt32); virtual;
   end;
 
   { TBitPRNG }
@@ -81,6 +84,14 @@ procedure TCustomPRNG.TraceValue(const ACode: string; AValue: UInt64);
 begin
   if Assigned(FOnTrace) then
     FOnTrace(ACode, AValue);
+end;
+
+procedure TCustomPRNG.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+begin
+  for i := 0 to High(ABuffer) do
+    ABuffer[i] := Next;
 end;
 
 procedure TCustomPRNG.Randomize;

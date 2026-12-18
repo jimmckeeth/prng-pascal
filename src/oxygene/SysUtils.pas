@@ -5,6 +5,9 @@ unit SysUtils;
 
 interface
 
+const
+  MaxInt = 2147483647;
+
 type
   // Delphi's TInterfacedObject, over Island's InterfacedObject.
   TInterfacedObject = public class(InterfacedObject)
@@ -46,6 +49,9 @@ type
     class function Create(const ALocale: String): TFormatSettings;
   end;
 
+// Delphi's Random(ARange): the runtime library's own generator (here the Elements
+// RTL's Random class), a value in 0..ARange-1. A class-based RTL, not an interface.
+function Random(ARange: Integer): Integer;
 function IntToStr(AValue: Int64): String;
 function UIntToStr(AValue: UInt64): String;
 // Upper-case hex of the value's bits, left-padded with zeros to ADigits.
@@ -137,6 +143,16 @@ end;
 class function TFormatSettings.Create(const ALocale: String): TFormatSettings;
 begin
   Result.DecimalSeparator := '.';
+end;
+
+var
+  GRandom: RemObjects.Elements.RTL.Random;
+
+function Random(ARange: Integer): Integer;
+begin
+  if GRandom = nil then
+    GRandom := new RemObjects.Elements.RTL.Random;
+  Result := GRandom.NextInt(ARange);
 end;
 
 function IntToStr(AValue: Int64): String;

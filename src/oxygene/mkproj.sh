@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: mkproj.sh name guidSuffix file...   (files relative to src/elements)
+# usage: mkproj.sh name guidSuffix file...   (files relative to src/oxygene)
 name=$1; g=$2; shift 2
 {
 cat <<X

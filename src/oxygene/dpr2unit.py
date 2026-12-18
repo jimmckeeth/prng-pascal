@@ -31,7 +31,7 @@ decls = '\n'.join(lines[1:b])
 body = '\n'.join(lines[b + 1:e])
 # `uses X in 'path'` -> `uses X`: the project lists the files itself.
 decls = re.sub(r"\s+in\s+'[^']*'", '', decls)
-# The generated file is in src/elements/gen/, so src/ is two folders up.
+# The generated file is in src/oxygene/gen/, so src/ is two folders up.
 decls = re.sub(r"\{\$I (?:\.\./)+src/", "{$I ../../", decls)
 # {$APPTYPE CONSOLE} is a Delphi directive; Island executables are console already.
 decls = re.sub(r"\{\$APPTYPE[^}]*\}", "", decls)
