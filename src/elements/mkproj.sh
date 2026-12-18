@@ -25,6 +25,7 @@ cat <<X
   <ItemGroup>
     <Compile Include="SysUtils.pas" />
     <Compile Include="Classes.pas" />
+    <Compile Include="Holon.TestData.pas" />
 X
 for f in "$@"; do echo "    <Compile Include=\"$f\" />"; done
 cat <<X

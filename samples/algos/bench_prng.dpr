@@ -1,6 +1,6 @@
 program bench_prng;
 
-{$I ../src/Holon.PRNG.inc}
+{$I ../../src/Holon.PRNG.inc}
 
 // Times Next on every registered generator, through Holon.PRNG.Provider's IPRNG
 // (so each figure includes one interface call per draw, equally for all), and
@@ -15,9 +15,9 @@ program bench_prng;
 
 uses
   SysUtils, Classes,
-  Holon.PRNG in '../src/Holon.PRNG.pas',
-  Holon.PRNG.Interfaces in '../src/Holon.PRNG.Interfaces.pas',
-  Holon.PRNG.Provider in '../src/Holon.PRNG.Provider.pas';
+  Holon.PRNG in '../../src/Holon.PRNG.pas',
+  Holon.PRNG.Interfaces in '../../src/Holon.PRNG.Interfaces.pas',
+  Holon.PRNG.Provider in '../../src/Holon.PRNG.Provider.pas';
 
 type
   TBenchParam = record

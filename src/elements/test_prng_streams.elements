@@ -1,0 +1,57 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <ProductVersion>3.5</ProductVersion>
+    <RootNamespace>test_prng_streams</RootNamespace>
+    <ProjectGuid>{7D1C3B52-4C0E-4B7A-9A53-0F5E2A61D907}</ProjectGuid>
+    <OutputType>Executable</OutputType>
+    <AssemblyName>test_prng_streams</AssemblyName>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Mode>Island</Mode>
+    <SubMode>Linux</SubMode>
+    <DelphiCompatibility>True</DelphiCompatibility>
+    <OutputPath>..\..\out</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="gc" />
+    <Reference Include="Island" />
+    <Reference Include="rtl" />
+    <Reference Include="Elements" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SysUtils.pas" />
+    <Compile Include="Classes.pas" />
+    <Compile Include="Holon.TestData.pas" />
+    <Compile Include="gen\Main_test_prng_streams.pas" />
+    <Compile Include="gen\test_prng_streams.pas" />
+    <Compile Include="..\Holon.PRNG.Interfaces.pas" />
+    <Compile Include="..\Holon.PRNG.pas" />
+    <Compile Include="..\Holon.PRNG.ACORN.pas" />
+    <Compile Include="..\Holon.PRNG.AWC.pas" />
+    <Compile Include="..\Holon.PRNG.BBS.pas" />
+    <Compile Include="..\Holon.PRNG.CMWC.pas" />
+    <Compile Include="..\Holon.PRNG.CWG.pas" />
+    <Compile Include="..\Holon.PRNG.JSF.pas" />
+    <Compile Include="..\Holon.PRNG.KISS.pas" />
+    <Compile Include="..\Holon.PRNG.LCG.pas" />
+    <Compile Include="..\Holon.PRNG.Lehmer.pas" />
+    <Compile Include="..\Holon.PRNG.LFG.pas" />
+    <Compile Include="..\Holon.PRNG.LFSR.pas" />
+    <Compile Include="..\Holon.PRNG.LXM.pas" />
+    <Compile Include="..\Holon.PRNG.MiddleSquare.pas" />
+    <Compile Include="..\Holon.PRNG.MIXMAX.pas" />
+    <Compile Include="..\Holon.PRNG.MSWS.pas" />
+    <Compile Include="..\Holon.PRNG.MT19937.pas" />
+    <Compile Include="..\Holon.PRNG.Mulberry32.pas" />
+    <Compile Include="..\Holon.PRNG.MWC.pas" />
+    <Compile Include="..\Holon.PRNG.PCG.pas" />
+    <Compile Include="..\Holon.PRNG.Provider.pas" />
+    <Compile Include="..\Holon.PRNG.RCB.pas" />
+    <Compile Include="..\Holon.PRNG.SplitMix.pas" />
+    <Compile Include="..\Holon.PRNG.Squares.pas" />
+    <Compile Include="..\Holon.PRNG.SWB.pas" />
+    <Compile Include="..\Holon.PRNG.Xoroshiro128Plus.pas" />
+    <Compile Include="..\Holon.PRNG.Xorshift.pas" />
+    <Compile Include="..\Holon.PRNG.XorshiftRPlus.pas" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.targets" />
+</Project>

@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="SysUtils.pas" />
     <Compile Include="Classes.pas" />
+    <Compile Include="Holon.TestData.pas" />
     <Compile Include="..\Holon.PRNG.ACORN.pas" />
     <Compile Include="..\Holon.PRNG.AWC.pas" />
     <Compile Include="..\Holon.PRNG.BBS.pas" />

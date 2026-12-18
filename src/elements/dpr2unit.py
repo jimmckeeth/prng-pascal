@@ -32,7 +32,9 @@ body = '\n'.join(lines[b + 1:e])
 # `uses X in 'path'` -> `uses X`: the project lists the files itself.
 decls = re.sub(r"\s+in\s+'[^']*'", '', decls)
 # The generated file is in src/elements/gen/, so src/ is two folders up.
-decls = decls.replace("{$I ../src/", "{$I ../../")
+decls = re.sub(r"\{\$I (?:\.\./)+src/", "{$I ../../", decls)
+# {$APPTYPE CONSOLE} is a Delphi directive; Island executables are console already.
+decls = re.sub(r"\{\$APPTYPE[^}]*\}", "", decls)
 # A unit's uses clause has to open its implementation section.
 uses = re.search(r'^uses\b.*?;', decls, re.S | re.M | re.I)
 uses_text = uses.group(0) if uses else ''

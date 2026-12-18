@@ -179,5 +179,16 @@ fpc -O3 -Fu./src -FE./out -FU./out/units ./samples/benchmark/cli/prng_bench.dpr
 ./out/prng_bench
 ```
 
+### Elements (Island)
+
+The same sources also build with RemObjects Elements' native Island compiler on
+Linux64, Win32 and Win64, unchanged: [`src/elements/`](src/elements/README.md)
+holds the project files and a thin shim for the Delphi runtime routines the
+sources use. All 26 generators match their fixtures and the pre-optimization
+stream digests there, and produce identical output on every platform. Speed is
+competitive on the heavier generators; Island's interface calls cost about 4 ns
+more than Delphi's or FPC's, which dominates the cheapest generators when they
+are used through `IPRNG`. The measurements are in that README.
+
 Everything is built and tested in FPC 3.2.3 under Linux, and Delphi 13.2 under Win32, Win64, & Linux64.
 

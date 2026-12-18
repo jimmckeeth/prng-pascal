@@ -47,6 +47,9 @@ type
   end;
 
 function IntToStr(AValue: Int64): String;
+function UIntToStr(AValue: UInt64): String;
+// Upper-case hex of the value's bits, left-padded with zeros to ADigits.
+function IntToHex(AValue: Int64; ADigits: Integer): String;
 function StrToInt(const S: String): Integer;
 function StrToFloat(const S: String; const AFormat: TFormatSettings): Double;
 function Abs(AValue: Double): Double;
@@ -64,6 +67,7 @@ function ParamStr(AIndex: Integer): String;
 procedure Halt(ACode: Integer);
 // The runner prints several pieces in one Writeln, as Delphi allows.
 procedure Writeln(const A, B: String); overload;
+procedure Writeln(const A, B, C: String); overload;
 procedure Writeln(const A, B, C, D: String); overload;
 
 implementation
@@ -138,6 +142,24 @@ end;
 function IntToStr(AValue: Int64): String;
 begin
   Result := AValue.ToString;
+end;
+
+function UIntToStr(AValue: UInt64): String;
+begin
+  Result := AValue.ToString;
+end;
+
+function IntToHex(AValue: Int64; ADigits: Integer): String;
+begin
+  var lBits := UInt64(AValue);
+  Result := '';
+  repeat
+    var lNibble := Integer(lBits and $F);
+    Result := Char(iif(lNibble < 10, ord('0') + lNibble, ord('A') + lNibble - 10)) + Result;
+    lBits := lBits shr 4;
+  until lBits = 0;
+  while Result.Length < ADigits do
+    Result := '0' + Result;
 end;
 
 function StrToInt(const S: String): Integer;
@@ -231,6 +253,11 @@ begin
   end;
 end;
 
+procedure Writeln(const A, B, C: String);
+begin
+  Console.WriteLine(A + B + C);
+end;
+
 procedure Writeln(const A, B: String);
 begin
   Console.WriteLine(A + B);
@@ -299,7 +326,14 @@ begin
   if AIndex = 0 then
     Result := Environment.CurrentDirectory + '/out/program'
   else
-    Result := Environment.GetCommandLineArgs[AIndex - 1];
+  begin
+    // Like Delphi, an index past the last argument gives an empty string.
+    var lArgs := Environment.GetCommandLineArgs;
+    if AIndex - 1 < length(lArgs) then
+      Result := lArgs[AIndex - 1]
+    else
+      Result := '';
+  end;
 end;
 
 end.

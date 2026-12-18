@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="SysUtils.pas" />
     <Compile Include="Classes.pas" />
+    <Compile Include="Holon.TestData.pas" />
     <Compile Include="gen\Main_test_halton.pas" />
     <Compile Include="gen\test_halton.pas" />
     <Compile Include="..\Holon.LowDiscSeq.Interfaces.pas" />
