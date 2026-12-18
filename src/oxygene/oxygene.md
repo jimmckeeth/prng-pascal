@@ -329,9 +329,14 @@ discoverable surface.
 - Internal error "Invalid cast record" in LLVM codegen: in the DelphiRTL library,
   `result := <implicit String to DelphiString conversion>` inside `UpperCase` crashes
   the compiler. `result := S; result.fData := S.fData.ToUpper;` builds.
-- Inside a library compiled for Island, calling `ToString`, `GetType.Name` or `is` on an
-  element of an `array of Object` argument crashes with a null function pointer (the same
-  code in the calling program works). Found while trying DelphiRTL as the shim; unresolved.
+- **Open-array parameter that is not the first parameter gets a wrong length (Island,
+  `DelphiCompatibility`).** In a library, `function F(const A: Integer; const B: array of Object)`
+  sees `length(B)` as garbage (5 for a 2-element array, 9 for 2 or 3) and the elements are
+  unusable (a later `ToString` jumps through a null vtable slot, `is`/`as` crash in
+  `__isinst`). With the array first, or with a named type (`type TArgList = array of Object;`)
+  it is correct. Cost a day: every symptom looked like a boxing or reflection bug. The caller
+  and callee both mangle the signature as `..._open_a_o`, so it looks like a disagreement
+  over the (pointer, length) pair when other parameters precede it.
 
 ## 4. Tooling and packaging
 

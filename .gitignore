@@ -27,3 +27,5 @@ Linux64/
 OSX64/
 *.otares
 *.deployproj
+*.drtl.elements
+*.win-*.elements

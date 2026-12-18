@@ -54,7 +54,7 @@ uses
 type
   Program = class
   public
-    class method Main(args: array of String): Int32;
+    class method Main: Int32;
     begin
       {name}.Run;
       exit ExitCode;

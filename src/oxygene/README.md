@@ -280,3 +280,23 @@ Class-typed `Next`:
 | cwg | 3.3 | 3.5 | 8.6 | 5.7 | 3.7 | 3.6 |
 
 </details>
+
+
+## Using the DelphiRTL library instead of the shims
+
+`SysUtils.pas` and `Classes.pas` here are a hand-written slice of the Delphi RTL. RemObjects'
+[DelphiRTL](https://github.com/remobjects/DelphiRTL) is the real thing, and with some Island
+additions (a fork, <https://github.com/jimmckeeth/DelphiRTL-oxygene>: `Compat.pas` with `Format`,
+`Writeln`/`Write` with several arguments, `Random`, `Val`, `StringReplace`, `ExitCode`...,
+Delphi-style `StrToInt`/`StrToUInt64` with `$`/`0x` hex and full 64-bit range, a
+`TStringList.DelimitedText` that follows Delphi's rules, and fixes to `UpperCase`/`LowerCase`)
+it runs this repo's tests unchanged.
+
+`test-all-drtl.sh` builds each test against a built `Delphi.fx` (`DRTL_FX=...`), using empty
+`SysUtils`/`Classes` namespaces (`drtl-stubs-*.pas`) so `uses SysUtils` still resolves. All nine
+tests pass on Linux x86_64, Windows x86_64 and Windows i386 (Elements 14.0.0.3165). The shims
+stay the default: they need nothing outside the repo, and the benchmark uses them.
+
+Pitfalls met on the way, all in `oxygene.md`: an open-array parameter that is not first gets a
+wrong length (use a named array type), `ToUpper`/`ToLower` with a locale fail to link on
+Island, and Delphi strings are 1-based where the Elements string is 0-based.

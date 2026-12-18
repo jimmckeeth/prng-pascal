@@ -13,18 +13,19 @@ implementation
 
 function TestDataPath(const AFileName: string): string;
 begin
+  var lSep := RemObjects.Elements.RTL.Path.DirectorySeparatorChar;
   var lDir := Environment.CurrentDirectory;
   for i: Integer := 1 to 6 do
   begin
-    var lCandidate := lDir + '/tests/data/' + AFileName;
+    var lCandidate := lDir + lSep + 'tests' + lSep + 'data' + lSep + AFileName;
     if RemObjects.Elements.RTL.File.Exists(lCandidate) then
       exit lCandidate;
-    var lSlash := lDir.LastIndexOf('/');
+    var lSlash := lDir.LastIndexOf(lSep);
     if lSlash <= 0 then
       break;
     lDir := lDir.Substring(0, lSlash);
   end;
-  Result := Environment.CurrentDirectory + '/tests/data/' + AFileName;
+  Result := Environment.CurrentDirectory + lSep + 'tests' + lSep + 'data' + lSep + AFileName;
 end;
 
 end.
