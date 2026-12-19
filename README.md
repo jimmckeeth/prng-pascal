@@ -10,8 +10,8 @@ Check out the [benchmark results](samples/benchmark/README.md) for a speed compa
 ## Related Projects
 
 - [**PCG Pascal**](https://github.com/jimmckeeth/pcg-pascal) - A full implementation of [PCG family](https://pcg-random.org/) Random Number Generators for in Object Pascal for Delphi and Free Pascal. If you want something beyond the `PCG32` implementation included locally, the full family is also available.
-- [**DelphiCSPRNG**](https://github.com/jimmckeeth/DelphiCSPRNG) - CSPRNG 🔒 for Delphi relying on native operating systems True random providers.
-- [**ChaChaPascal**](https://github.com/jimmckeeth/ChaChaPascal) - CSPRNG 🔒 ChaCha/Salsa20 [CSPRNG, Hash, cipher] implementation in Object Pascal, FPC, and Delphi.
+- [**DelphiCSPRNG**](https://github.com/jimmckeeth/DelphiCSPRNG) - CSPRNG🔒 library for Delphi relying on native operating systems True random providers.
+- [**ChaChaPascal**](https://github.com/jimmckeeth/ChaChaPascal) - ChaCha/Salsa20 [CSPRNG🔒, Hash, cipher] implementation in Object Pascal, FPC, and Delphi.
 
 ## Using a generator
 
