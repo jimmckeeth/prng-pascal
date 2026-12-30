@@ -70,6 +70,36 @@ fails with `Unknown identifier`; add it to the shim.
   (`undefined symbol __rtti_..._$anon$`); use a named record type.
 - **Interface calls are slow**: see below, and `oxygene.md` section 1.
 
+## Using Elements RTL2 instead of the shims
+
+`SysUtils.pas` and `Classes.pas` here are a hand-written slice of the Delphi RTL. The same
+slice is available inside the Elements base library, RTL2, as the opt-in namespace
+`RemObjects.Elements.RTL.DelphiCompatibility`. It is on the `prng-compat` branch of
+<https://github.com/jimmckeeth/ElementsRTL2> and is not in the `Elements.fx` that ships with
+the compiler. This repo needs no Delphi SDK and no DelphiRTL library either way.
+
+`test_rtl2.py` runs the tests against it. Build RTL2, then pass it the `Elements.fx`:
+
+```sh
+cd ElementsRTL2/Source/RemObjects.Elements.RTL
+ebuild Elements.RTL.elements --targets:Island.Windows --setting:Architecture=x86_64 --output-folder:<dir>
+python src/oxygene/test_rtl2.py <dir>/Island/Windows/x86_64/Elements.fx
+```
+
+With Elements 14.0.0.3169, all nine test programs pass on Windows x86_64 and i386,
+and the three benchmarks build there too (`--build-only prng_bench bench_prng bench_calls`).
+
+Linux needs a detour: in 3169 a locally built Linux `Elements.fx`, even from unmodified RTL2
+sources, does not link into a program (`oxygene.md` section 7). With the compatibility unit
+built as its own library against the shipped `Elements.fx`, all nine programs build and
+pass on Linux x86_64 (Ubuntu 24.04). `test_rtl2.py --target Linux` still fails for now.
+
+The shims stay the default: they need nothing outside the repo, and the benchmark
+uses them.
+
+An earlier version of this went into a fork of RemObjects' DelphiRTL library, which was the
+wrong place: that is a separate library on top of RTL2, and this code only needs RTL2.
+
 ## Benchmark
 
 Two programs with confusingly similar names:
@@ -292,34 +322,3 @@ Class-typed `Next`:
 | cwg | 3.3 | 3.5 | 8.6 | 5.7 | 3.7 | 3.6 |
 
 </details>
-
-
-## Using Elements RTL2 instead of the shims
-
-`SysUtils.pas` and `Classes.pas` here are a hand-written slice of the Delphi RTL. The same
-slice is available inside the Elements base library, RTL2, as the opt-in namespace
-`RemObjects.Elements.RTL.DelphiCompatibility`. It is on the `prng-compat` branch of
-<https://github.com/jimmckeeth/ElementsRTL2> and is not in the `Elements.fx` that ships with
-the compiler. This repo needs no Delphi SDK and no DelphiRTL library either way.
-
-`test_rtl2.py` runs the tests against it. Build RTL2, then pass it the `Elements.fx`:
-
-```sh
-cd ElementsRTL2/Source/RemObjects.Elements.RTL
-ebuild Elements.RTL.elements --targets:Island.Windows --setting:Architecture=x86_64 --output-folder:<dir>
-python src/oxygene/test_rtl2.py <dir>/Island/Windows/x86_64/Elements.fx
-```
-
-With Elements 14.0.0.3169, all nine test programs pass on Windows x86_64 and i386,
-and the three benchmarks build there too (`--build-only prng_bench bench_prng bench_calls`).
-
-Linux needs a detour: in 3169 a locally built Linux `Elements.fx`, even from unmodified RTL2
-sources, does not link into a program (`oxygene.md` section 7). With the compatibility unit
-built as its own library against the shipped `Elements.fx`, all nine programs build and
-pass on Linux x86_64 (Ubuntu 24.04). `test_rtl2.py --target Linux` still fails for now.
-
-The shims stay the default: they need nothing outside the repo, and the benchmark
-uses them.
-
-An earlier version of this went into a fork of RemObjects' DelphiRTL library, which was the
-wrong place: that is a separate library on top of RTL2, and this code only needs RTL2.
