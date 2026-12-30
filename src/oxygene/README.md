@@ -315,8 +315,8 @@ and the three benchmarks build there too (`--build-only prng_bench bench_prng be
 
 Linux needs a detour: in 3169 a locally built Linux `Elements.fx`, even from unmodified RTL2
 sources, does not link into a program (`oxygene.md` section 7). With the compatibility unit
-built as its own library against the shipped `Elements.fx`, all nine programs build for Linux
-x86_64. They have not been run there yet. `test_rtl2.py --target Linux` therefore fails for now.
+built as its own library against the shipped `Elements.fx`, all nine programs build and
+pass on Linux x86_64 (Ubuntu 24.04). `test_rtl2.py --target Linux` still fails for now.
 
 The shims stay the default: they need nothing outside the repo, and the benchmark
 uses them.

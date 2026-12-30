@@ -451,7 +451,7 @@ Use `prng-pascal-oxygene.sln` in this folder instead. Its projects reference no 
 
 The shim's Delphi routines were ported into RTL2 (`Elements.fx`) as an opt-in namespace, and
 the items above were probed again with **Elements 14.0.0.3169** on Windows 11, for Windows and
-Linux x86_64. Linux programs were built only, not run.
+Linux x86_64. The small Linux probes for this table were built only, not run.
 
 The modified RTL2 differs from `remobjects/RTL2` in these ways:
 
@@ -467,6 +467,8 @@ They are proposed upstream in [remobjects/RTL2#14](https://github.com/remobjects
 
 These changes are not in the `Elements.fx` that ships with the compiler, so `test_rtl2.py` needs
 one built from that branch. All nine test programs pass with it on Windows x86_64 and i386.
+On Linux x86_64 (Ubuntu 24.04) they pass with the new unit built as its own library against the
+stock `Elements.fx`, because of 7.1. The `Convert` fixes were not run there.
 
 | item | 3169 |
 |---|---|
