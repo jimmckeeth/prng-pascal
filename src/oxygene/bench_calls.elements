@@ -6,10 +6,18 @@
     <OutputType>Executable</OutputType>
     <AssemblyName>bench_calls</AssemblyName>
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
-    <Mode>Island</Mode>
-    <SubMode>Linux</SubMode>
     <DelphiCompatibility>True</DelphiCompatibility>
     <OutputPath>..\..\out</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Target)' == 'Windows'">
+    <Mode>Island</Mode>
+    <SubMode>Windows</SubMode>
+    <Architecture>x86_64</Architecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Target)' == 'Linux'">
+    <Mode>Island</Mode>
+    <SubMode>Linux</SubMode>
+    <Architecture>x86_64</Architecture>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="gc" />

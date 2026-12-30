@@ -21,7 +21,7 @@ does not pass (`test_prng_all`, `_provider`, `_streams`, `_optimizations`,
 ```sh
 cd src/oxygene
 python3 dpr2unit.py ../../tests/test_prng_provider.dpr gen/test_prng_provider.pas gen/Main_test_prng_provider.pas
-ebuild test_prng_provider.elements --output-folder:../../out
+ebuild test_prng_provider.elements --targets:Linux --output-folder:../../out
 cd ../.. && ./out/Ubuntu/x86_64/test_prng_provider
 ```
 
@@ -30,8 +30,13 @@ everything else needs `dpr2unit.py` first. `gen/` is git-ignored. `mkproj.sh nam
 guid-suffix files...` writes a `.elements` project (the extension is Elements' own).
 `test_prng_trace` builds with `PRNG_TRACE` defined in its project; `test_prng_bench` (the unit tests of the `Holon.PRNG.Bench.*` units) is the one test not ported, but `prng_bench` itself is (below).
 
-For Windows, change `SubMode` to `Windows` and add `<Architecture>i386</Architecture>`
-or `<Architecture>x86_64</Architecture>`; build on the Windows machine.
+Each project has a `Windows` and a `Linux` target, both x86_64. Pick one with
+`--targets:Windows`, and add `--setting:Architecture=i386` for Win32.
+
+In the Water IDE, run `python gen_all.py` once (and again after editing a test or
+`prng_bench.dpr`), then open `prng-pascal-oxygene.sln`. These projects reference Elements
+RTL2, not the Delphi RTL, so they need no Delphi SDK. A project that Water converts from a
+`.dproj` is a different thing: it references `Island.DelphiSupport` and `Delphi.rtl`.
 
 ## What the shims are
 
@@ -67,7 +72,14 @@ fails with `Unknown identifier`; add it to the shim.
 
 ## Benchmark
 
-Two programs, both run on the same CPU as the Delphi and FPC builds (an AMD
+Two programs with confusingly similar names:
+
+* `prng_bench` is the cross-compiler benchmark: options, reports, every variant. It calls
+  generators through a class reference only.
+* `bench_prng` compares the *call paths* (class, `IPRNG`, `Fill`) and checks that all three
+  give the same stream. Its small companion `bench_calls` isolates the cost of one call.
+
+Both were run on the same CPU as the Delphi and FPC builds (an AMD
 Ryzen 5 3600: the Windows VM and `mint-elite`; the dev laptop has a different CPU
 and its numbers are not used). Delphi is 13 (`-$O+`, Release), FPC 3.2.2 (`-O3`
 for `prng_bench`, `-O2` for the call-path program), Oxygene is Elements
@@ -90,7 +102,7 @@ no feature flags. Build and run:
 ```sh
 cd src/oxygene
 python3 dpr2unit.py ../../samples/benchmark/cli/prng_bench.dpr gen/prng_bench.pas gen/Main_prng_bench.pas
-ebuild prng_bench.elements --output-folder:../../out
+ebuild prng_bench.elements --targets:Linux --output-folder:../../out
 ../../out/Ubuntu/x86_64/prng_bench --md-file ../../samples/benchmark/Linux64oxy.md --csv Linux64oxy.csv
 ```
 
@@ -282,21 +294,32 @@ Class-typed `Next`:
 </details>
 
 
-## Using the DelphiRTL library instead of the shims
+## Using Elements RTL2 instead of the shims
 
-`SysUtils.pas` and `Classes.pas` here are a hand-written slice of the Delphi RTL. RemObjects'
-[DelphiRTL](https://github.com/remobjects/DelphiRTL) is the real thing, and with some Island
-additions (a fork, <https://github.com/jimmckeeth/DelphiRTL-oxygene>: `Compat.pas` with `Format`,
-`Writeln`/`Write` with several arguments, `Random`, `Val`, `StringReplace`, `ExitCode`...,
-Delphi-style `StrToInt`/`StrToUInt64` with `$`/`0x` hex and full 64-bit range, a
-`TStringList.DelimitedText` that follows Delphi's rules, and fixes to `UpperCase`/`LowerCase`)
-it runs this repo's tests unchanged.
+`SysUtils.pas` and `Classes.pas` here are a hand-written slice of the Delphi RTL. The same
+slice is available inside the Elements base library, RTL2, as the opt-in namespace
+`RemObjects.Elements.RTL.DelphiCompatibility`. It is on the `prng-compat` branch of
+<https://github.com/jimmckeeth/ElementsRTL2> and is not in the `Elements.fx` that ships with
+the compiler. This repo needs no Delphi SDK and no DelphiRTL library either way.
 
-`test-all-drtl.sh` builds each test against a built `Delphi.fx` (`DRTL_FX=...`), using empty
-`SysUtils`/`Classes` namespaces (`drtl-stubs-*.pas`) so `uses SysUtils` still resolves. All nine
-tests pass on Linux x86_64, Windows x86_64 and Windows i386 (Elements 14.0.0.3165). The shims
-stay the default: they need nothing outside the repo, and the benchmark uses them.
+`test_rtl2.py` runs the tests against it. Build RTL2, then pass it the `Elements.fx`:
 
-Pitfalls met on the way, all in `oxygene.md`: an open-array parameter that is not first gets a
-wrong length (use a named array type), `ToUpper`/`ToLower` with a locale fail to link on
-Island, and Delphi strings are 1-based where the Elements string is 0-based.
+```sh
+cd ElementsRTL2/Source/RemObjects.Elements.RTL
+ebuild Elements.RTL.elements --targets:Island.Windows --setting:Architecture=x86_64 --output-folder:<dir>
+python src/oxygene/test_rtl2.py <dir>/Island/Windows/x86_64/Elements.fx
+```
+
+With Elements 14.0.0.3169, all nine test programs pass on Windows x86_64 and i386,
+and the three benchmarks build there too (`--build-only prng_bench bench_prng bench_calls`).
+
+Linux needs a detour: in 3169 a locally built Linux `Elements.fx`, even from unmodified RTL2
+sources, does not link into a program (`oxygene.md` section 7). With the compatibility unit
+built as its own library against the shipped `Elements.fx`, all nine programs build for Linux
+x86_64. They have not been run there yet. `test_rtl2.py --target Linux` therefore fails for now.
+
+The shims stay the default: they need nothing outside the repo, and the benchmark
+uses them.
+
+An earlier version of this went into a fork of RemObjects' DelphiRTL library, which was the
+wrong place: that is a separate library on top of RTL2, and this code only needs RTL2.

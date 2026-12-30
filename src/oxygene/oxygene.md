@@ -10,11 +10,22 @@ builds).
 Most of what follows is therefore friction, not blockers, but a few items cost real
 time and one is a measurable performance problem.
 
-Everything below was reproduced with **Elements 14.0.0.3165 (develop, 20261204)**,
+Unless marked 3169, everything below was reproduced with **Elements 14.0.0.3165 (develop, 20261204)**,
 `ebuild` on Fedora Linux x86_64 (Island SDK `Ubuntu 2.19`) and on Windows 10
 (Island SDK `Windows 10.0.22000.0`, i386 and x86_64), with
 `DelphiCompatibility=True` and `Mode=Island`. Sources referenced are in this
 repository; paths are relative to the repo root.
+
+**Which libraries this uses.** Two things to know before trying to reproduce anything:
+
+* **It does not use the Delphi SDK.** The Delphi SDK route (`Island.DelphiSupport`,
+  `Delphi.rtl`) does not work for this code; [section 5](#5-the-delphi-dcu-route-island--delphi-rtl)
+  says why. Projects that Water converts from a `.dproj` take that route and will not build.
+* **It can use a modified Elements RTL2.** The modified version is the `prng-compat` branch of
+  <https://github.com/jimmckeeth/ElementsRTL2>, a fork of `remobjects/RTL2`, and
+  [section 7](#7-recheck-on-3169-with-rtl2) lists what differs. `test_rtl2.py` builds against it.
+  The `.elements` projects here, and all the benchmark figures, use the stock `Elements.fx`
+  plus the shim units in this folder instead.
 
 Contents: 
 
@@ -24,6 +35,7 @@ Contents:
 * [4. Tooling](#4-tooling-and-packaging) 
 * [5. The Delphi-DCU route](#5-the-delphi-dcu-route-island--delphi-rtl) 
 * [6. What worked well](#6-what-worked-well)
+* [7. Recheck on 3169, with RTL2](#7-recheck-on-3169-with-rtl2)
 
 ---
 
@@ -326,7 +338,7 @@ discoverable surface.
 - A global with an initializer (`GCached: Boolean := False`) is not initialized if unit
   initialization does not run.
 - `{$IF CompilerVersion ...}` fails to parse.
-- Internal error "Invalid cast record" in LLVM codegen: in the DelphiRTL library,
+- Internal error "Invalid cast record" in LLVM codegen: in RemObjects' DelphiRTL library (tried before RTL2),
   `result := <implicit String to DelphiString conversion>` inside `UpperCase` crashes
   the compiler. `result := S; result.fData := S.fData.ToUpper;` builds.
 - **Open-array parameter that is not the first parameter gets a wrong length (Island,
@@ -388,6 +400,28 @@ and `Delphi.rtl.fx`, since the sources are Delphi. Notes:
 
 I stopped there and used plain Island with a shim instead.
 
+### 5.1 Projects converted by Water: no Delphi 13 support (3169)
+
+Opening a Delphi `.dproj` in Water produces an `.elements` project with
+`<DelphiSDK>Delphi</DelphiSDK>` and references to `Island.DelphiSupport` and `Delphi.rtl`.
+`Delphi` there means the newest installed version, here 13, and every project in the group fails:
+
+```
+W: Delphi support folder for Delphi 13 was not found at '...\EBuild\Delphi Support\Delphi 13'.
+E: Reference 'Island.DelphiSupport' could not be resolved for target 'Windows' (Island Windows i386).
+E: Reference 'Island.DelphiSupport' could not be resolved for target 'Linux' (Island Linux x86_64).
+```
+
+- Delphi support files were available only for Delphi 10.2, 10.3 and 11.
+- Setting `<DelphiSDK>Delphi 11</DelphiSDK>` resolves the references, but the code still does not
+  compile: the converted project lacks units it needs (`Holon.PRNG.Interfaces`, for one), and
+  there are errors such as `Method has no result`. I did not pursue it further, given the class
+  model and `Exception` problems above.
+- The missing folder is only a warning, and the error that follows does not mention the Delphi
+  version. An error naming the supported versions would have saved time.
+
+Use `prng-pascal-oxygene.sln` in this folder instead. Its projects reference no Delphi library.
+
 ---
 
 ## 6. What worked well
@@ -410,3 +444,67 @@ I stopped there and used plain Island with a shim instead.
   `Architecture`, built for Linux x86_64, Windows x86_64 and Windows i386.
 - The error messages are generally precise and the `did you mean` hints
   were right most of the time.
+
+---
+
+## 7. Recheck on 3169, with RTL2
+
+The shim's Delphi routines were ported into RTL2 (`Elements.fx`) as an opt-in namespace, and
+the items above were probed again with **Elements 14.0.0.3169** on Windows 11, for Windows and
+Linux x86_64. Linux programs were built only, not run.
+
+The modified RTL2 differs from `remobjects/RTL2` in these ways:
+
+- `DelphiCompatibility.pas` is new: the namespace `RemObjects.Elements.RTL.DelphiCompatibility`,
+  for Island on Windows and Linux only. It holds `Format`, multi-argument `Writeln`, the
+  number and string routines, `TStringList`, `TInterfacedObject`, `Exception.CreateFmt` and the
+  rest of what `SysUtils.pas` and `Classes.pas` here supply. Nothing changes for code that does
+  not use the namespace.
+- `Convert.TryToUInt64` and `Convert.TryToUIntPtr` are fixed (7.3).
+- All of it has tests in RTL2's `Test` folder.
+
+They are proposed upstream in [remobjects/RTL2#14](https://github.com/remobjects/RTL2/pull/14).
+
+These changes are not in the `Elements.fx` that ships with the compiler, so `test_rtl2.py` needs
+one built from that branch. All nine test programs pass with it on Windows x86_64 and i386.
+
+| item | 3169 |
+|---|---|
+| 2.1 `program` routine with a local `var` | still fails |
+| 2.2 `{$APPTYPE CONSOLE}` | still an error |
+| 2.3 `initialization` of an unreferenced unit | still silently skipped |
+| 2.4 inline `array of record` constant | still fails to link on Windows, builds for Linux |
+| 2.5 `Writeln` with several arguments | still missing; the RTL2 namespace supplies it |
+| 3.1 `GetCommandLineArgs` omits the program | still so; `GetCommandLine` works on Windows, Linux not checked |
+| 3.2 `ToLowerInvariant` | still fails to link on Linux; links and works on Windows |
+| 3.4 open array that is not the first parameter | not reproduced in a small library and caller on Windows; the named-type workaround is kept |
+
+New in this round:
+
+### 7.1 A locally built Linux `Elements.fx` does not link
+
+Any Linux program that references an `Elements.fx` built from RTL2's own sources, with no
+changes, fails with the undefined `Locale` symbol of 3.2. The `Elements.fx` that ships with the
+compiler links, so only programs that call the locale-aware routines hit 3.2 there. The effect
+is that a change to RTL2 cannot be tested on Linux the normal way.
+
+### 7.2 Untyped one-character constant from a library: internal error on Linux
+
+```pascal
+// library
+const LB = #10; public;
+// program that references the library
+var s: String := 'q' + LB + 'z';
+```
+
+```
+E: Internal error: RemObjects.Elements.Code.VariantException: Type Mismatch
+```
+
+`const LB: String = #10` builds, and so does the untyped form when it is in the same project.
+On Windows the constant was `#13#10`, which is not affected. This is what stopped `test_prng_trace` from building
+for Linux, through `sLineBreak`.
+
+### 7.3 `Convert.TryToUInt64` and `TryToUIntPtr` in RTL2 rejected more than eight digits
+
+They returned `nil` for `123456789`. Both are fixed on the `prng-compat` branch.
