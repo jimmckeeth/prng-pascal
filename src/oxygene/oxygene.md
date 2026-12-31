@@ -362,6 +362,9 @@ discoverable surface.
   it is correct. Cost a day: every symptom looked like a boxing or reflection bug. The caller
   and callee both mangle the signature as `..._open_a_o`, so it looks like a disagreement
   over the (pointer, length) pair when other parameters precede it.
+- On Windows, `File.WriteText` with an absolute path using forward slashes
+  (`prng_bench --json C:/temp/x.json`) ends the process with no message and writes nothing.
+  `C:\temp\x.json` and relative paths work.
 
 ## 4. Tooling and packaging
 
@@ -425,7 +428,7 @@ E: Reference 'Island.DelphiSupport' could not be resolved for target 'Windows' (
 E: Reference 'Island.DelphiSupport' could not be resolved for target 'Linux' (Island Linux x86_64).
 ```
 
-- Delphi support files were available only for Delphi 10.2, 10.3 and 11.
+- At first, support files were installed only for Delphi 10.2, 10.3 and 11.
 - Setting `<DelphiSDK>Delphi 11</DelphiSDK>` resolves the references, but the code still does not
   compile: the converted project lacks units it needs (`Holon.PRNG.Interfaces`, for one), and
   there are errors such as `Method has no result`. I did not pursue it further, given the class
