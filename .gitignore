@@ -27,3 +27,10 @@ Linux64/
 OSX64/
 *.otares
 *.deployproj
+*.rtl2.elements
+*.win-*.elements
+
+# Water per-user and cache files
+*.water.cache
+*.water.user
+*.elements.user

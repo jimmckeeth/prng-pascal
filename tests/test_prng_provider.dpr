@@ -31,6 +31,29 @@ begin
   Result := False;
 end;
 
+// IPRNG.Fill must give exactly the values repeated Next calls would, for an odd
+// length that no generator's internal block size divides.
+procedure CheckFill(const AName: string; ASeed, AParam: UInt64);
+const
+  Count = 70;
+var
+  A, B: IPRNG;
+  Buffer: array of UInt32;
+  i: Integer;
+begin
+  A := CreatePRNG(AName, ASeed, AParam);
+  B := CreatePRNG(AName, ASeed, AParam);
+  SetLength(Buffer, Count);
+  A.Fill(Buffer);
+  for i := 0 to Count - 1 do
+    if Buffer[i] <> B.Next then
+    begin
+      Writeln(Format('provider(%s) failed: Fill differs from Next at index %d',
+        [AName, i]));
+      Halt(1);
+    end;
+end;
+
 procedure CheckFixture(const AName: string);
 var
   Rows, Cols: TStringList;
@@ -59,6 +82,7 @@ begin
       Seed := StrToUInt64(Trim(Cols[0]));
       Param := StrToUInt64(Trim(Cols[1]));
       PRNG := CreatePRNG(AName, Seed, Param);
+      CheckFill(AName, Seed, Param);
 
       if IsBitBased(AName) then
       begin

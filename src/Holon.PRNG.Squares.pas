@@ -27,6 +27,7 @@ type
   public
     constructor Create(ASeed: UInt64; AKey: UInt64 = DefaultSquaresKey);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     // The output for an arbitrary counter value, independent of Next's cursor.
     function ValueAt(ACounter: UInt64): UInt32; inline;
     property Counter: UInt64 read FCounter;
@@ -82,6 +83,22 @@ begin
   Result := ValueAt(FCounter);
   {$IFDEF PRNG_TRACE}TraceValue('Result := ValueAt(FCounter);', UInt64(Result));{$ENDIF}
   Inc(FCounter);
+end;
+
+procedure TSquares.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  Ctr: UInt64;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  Ctr := FCounter;
+  for i := 0 to High(ABuffer) do
+  begin
+    ABuffer[i] := ValueAt(Ctr);
+    Inc(Ctr);
+  end;
+  FCounter := Ctr;
 end;
 
 end.

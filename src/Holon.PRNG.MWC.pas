@@ -20,6 +20,7 @@ type
   public
     constructor Create(ASeed: UInt64; AMultiplier: UInt64 = 4294957665);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     property Multiplier: UInt64 read FA;
   end;
 
@@ -59,6 +60,27 @@ begin
   {$IFDEF PRNG_TRACE}TraceValue('FX := T and $FFFFFFFF;', UInt64(FX));{$ENDIF}
   Result := UInt32(FX);
   {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(FX);', UInt64(Result));{$ENDIF}
+end;
+
+procedure TMultiplyWithCarry.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  T, C, A, X: UInt64;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  A := FA;
+  X := FX;
+  C := FC;
+  for i := 0 to High(ABuffer) do
+  begin
+    T := A * X + C;
+    C := T shr 32;
+    X := T and $FFFFFFFF;
+    ABuffer[i] := UInt32(X);
+  end;
+  FX := X;
+  FC := C;
 end;
 
 end.

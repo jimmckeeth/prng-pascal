@@ -64,6 +64,11 @@ begin
 end;
 ```
 
+`PRNG.Fill(Buffer)` fills a `var Buffer: array of UInt32` with successive draws, exactly
+as repeated `Next` calls would. Prefer it when you want many values through an
+`IPRNG`: one interface call per buffer instead of one per value, which matters where
+interface calls are dear (see the Oxygene benchmark below).
+
 The two lifetimes must not mix on one instance: a generator built by hand and freed
 manually should never also be held through an interface-typed variable, and a
 generator built by `CreatePRNG` should never be cast back to a class type or freed.
@@ -179,6 +184,20 @@ mkdir -p out/units
 fpc -O3 -Fu./src -FE./out -FU./out/units ./samples/benchmark/cli/prng_bench.dpr
 ./out/prng_bench
 ```
+
+### Oxygene (Elements)
+
+The same sources also build, unchanged, with RemObjects Oxygene on the Elements
+Island back end (native code through LLVM) for Linux64, Win32 and Win64:
+[`src/oxygene/`](src/oxygene/README.md) holds the project files and a thin shim for
+the Delphi runtime routines the sources use, and
+[`oxygene.md`](src/oxygene/oxygene.md) lists the compiler and back-end issues found.
+All 26 generators match their fixtures and pinned stream digests on Linux, and the
+first 100,000 draws on every platform. Called through a class reference, Oxygene is
+level with FPC and Delphi on 64-bit and faster than Delphi on Win32. Its interface
+calls cost about 4 ns more, which roughly doubles the cheapest generators when used
+through `IPRNG`; `IPRNG.Fill` recovers all of it. The measurements are in that
+README.
 
 Everything is built and tested in FPC 3.2.3 under Linux, and Delphi 13.2 under Win32, Win64, & Linux64.
 

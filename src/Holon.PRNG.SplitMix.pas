@@ -31,6 +31,7 @@ type
   public
     constructor Create(ASeed: UInt64; AGamma: UInt64 = DefaultSplitMixGamma);
     function Next: UInt32; override;
+    procedure Fill(var ABuffer: array of UInt32); override;
     // Inline, so Next (and any caller holding the concrete class) does not pay
     // a second call on top of the virtual one.
     function Next64: UInt64; inline;
@@ -72,6 +73,25 @@ function TSplitMix64.Next: UInt32;
 begin
   Result := UInt32(Next64 shr 32);
   {$IFDEF PRNG_TRACE}TraceValue('Result := UInt32(Next64 shr 32);', UInt64(Result));{$ENDIF}
+end;
+
+procedure TSplitMix64.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+  Z: UInt64; S: UInt64; G: UInt64;
+begin
+  // The same draws as repeated Next calls, with the state held in locals across
+  // the loop and no per-draw virtual call.
+  S := FState;
+  G := FGamma;
+  for i := 0 to High(ABuffer) do
+  begin
+    S := S + G;
+    Z := (S xor (S shr 30)) * UInt64($BF58476D1CE4E5B9);
+    Z := (Z xor (Z shr 27)) * UInt64($94D049BB133111EB);
+    ABuffer[i] := UInt32((Z xor (Z shr 31)) shr 32);
+  end;
+  FState := S;
 end;
 
 end.

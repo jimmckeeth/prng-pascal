@@ -311,7 +311,8 @@ begin
       CsvField(R.Name) + ',' +
       CsvField(R.Variant) + ',' +
       CsvField(R.Source) + ',' +
-      JsonBool(R.Canonical) + ',' +
+      JsonBool(R.Canonical) + ',';
+    Result := Result +
       FmtFloat(R.NsMedian, 4) + ',' +
       FmtFloat(R.NsMin, 4) + ',' +
       FmtFloat(R.NsMean, 4) + ',' +
@@ -337,7 +338,11 @@ begin
   Result := '"';
   for i := 1 to Length(S) do
   begin
+{$IFDEF OXYGENE}
+    C := S[i - 1];   // Oxygene strings are 0-based
+{$ELSE}
     C := S[i];
+{$ENDIF}
     case C of
       '"':  Result := Result + '\"';
       '\':  Result := Result + '\\';
@@ -380,23 +385,28 @@ begin
       Kinds := Kinds + JsonStr(BenchKindNames[K]);
     end;
 
+  // In several statements: one expression this long (about 90 operators) overflows
+  // the Elements compiler's stack (src/oxygene/oxygene.md, 2.8).
   Result := '{' + NL +
     '  "environment": {' + NL +
     '    "compiler": ' + JsonStr(AEnv.Compiler) + ',' + NL +
     '    "target": ' + JsonStr(AEnv.Target) + ',' + NL +
     '    "os": ' + JsonStr(AEnv.OSVersion) + ',' + NL +
     '    "cpu": ' + JsonStr(AEnv.CPU.Brand) + ',' + NL +
-    '    "cpu_architecture": ' + JsonStr(AEnv.CPU.ArchitectureName) + ',' + NL +
+    '    "cpu_architecture": ' + JsonStr(AEnv.CPU.ArchitectureName) + ',' + NL;
+  Result := Result +
     '    "cpu_vendor": ' + JsonStr(AEnv.CPU.Vendor) + ',' + NL +
     '    "cpu_family": ' + IntToStr(AEnv.CPU.Family) + ',' + NL +
     '    "cpu_model": ' + IntToStr(AEnv.CPU.Model) + ',' + NL +
     '    "cpu_stepping": ' + IntToStr(AEnv.CPU.Stepping) + ',' + NL +
     '    "cpu_features": ' + JsonStr(AEnv.CPU.FeatureList) + ',' + NL +
-    '    "cpu_count": ' + IntToStr(AEnv.CPU.LogicalProcessors) + ',' + NL +
+    '    "cpu_count": ' + IntToStr(AEnv.CPU.LogicalProcessors) + ',' + NL;
+  Result := Result +
     '    "pointer_bits": ' + IntToStr(AEnv.PointerBits) + ',' + NL +
     '    "optimization": ' + JsonStr(AEnv.Optimization) + ',' + NL +
     '    "timer_hz": ' + IntToStr(AEnv.TimerFrequency) + ',' + NL +
-    '    "pcg_pascal": ' + JsonBool(AEnv.PCGPascal) + NL +
+    '    "pcg_pascal": ' + JsonBool(AEnv.PCGPascal) + NL;
+  Result := Result +
     '  },' + NL +
     '  "settings": {' + NL +
     '    "sample_ms": ' + IntToStr(ASettings.SampleMs) + ',' + NL +

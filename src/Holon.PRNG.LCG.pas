@@ -79,7 +79,7 @@ type
     FState, FA, FC, FModulus: UInt64;
     FModBits: Integer;      // 0 when the modulus is not a power of two
     FMask: UInt64;          // meaningful only when FModBits > 0
-    FShift, FOutBits: Integer;
+    FShift: Integer;
     FOutMask: UInt32;
     FName: string;
     function Reduce(AValue: UInt64): UInt64; inline;
@@ -163,7 +163,6 @@ begin
   end;
 
   FShift := AShift;
-  FOutBits := AOutBits;
   if AOutBits >= 32 then
     FOutMask := High(UInt32)
   else

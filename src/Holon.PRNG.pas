@@ -21,7 +21,7 @@ type
   // interface-typed variable, which is what keeps the refcount inert for every
   // directly-constructed generator. Only Holon.PRNG.Provider-vended instances
   // are held as IPRNG, and those are never manually freed.
-  TCustomPRNG = class(TInterfacedObject, IPRNG)
+  TCustomPRNG = class abstract(TInterfacedObject, IPRNG)
   private
     FOnTrace: TPRNGTraceEvent;
   protected
@@ -31,12 +31,15 @@ type
     property OnTrace: TPRNGTraceEvent read FOnTrace write FOnTrace;
     procedure Randomize; virtual;
     function Next: UInt32; virtual; abstract;
+    // Default: Next in a loop (a virtual call per draw, no interface dispatch).
+    // A generator may override it with a loop over its own state.
+    procedure Fill(var ABuffer: array of UInt32); virtual;
   end;
 
   { TBitPRNG }
   // Base for generators whose native output is a single bit. Descendants
   // implement NextBit; Next packs 32 of them, least significant bit first.
-  TBitPRNG = class(TCustomPRNG)
+  TBitPRNG = class abstract(TCustomPRNG)
   public
     function NextBit: Byte; virtual; abstract;
     function Next: UInt32; override;
@@ -81,6 +84,14 @@ procedure TCustomPRNG.TraceValue(const ACode: string; AValue: UInt64);
 begin
   if Assigned(FOnTrace) then
     FOnTrace(ACode, AValue);
+end;
+
+procedure TCustomPRNG.Fill(var ABuffer: array of UInt32);
+var
+  i: Integer;
+begin
+  for i := 0 to High(ABuffer) do
+    ABuffer[i] := Next;
 end;
 
 procedure TCustomPRNG.Randomize;

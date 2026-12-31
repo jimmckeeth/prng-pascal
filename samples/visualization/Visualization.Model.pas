@@ -97,7 +97,7 @@ var Text: string;
 begin
   Text := Trim(S);
   if SameText(Copy(Text, 1, 2), '0x') then Text := '$' + Copy(Text, 3, MaxInt);
-  if (Text = '') or (Text[1] = '-') or not TryStrToUInt64(Text, Result) then
+  if (Text = '') or (Copy(Text, 1, 1) = '-') or not TryStrToUInt64(Text, Result) then
     raise Exception.Create(Caption + ': enter an unsigned 64-bit decimal or $hex value.');
 end;
 

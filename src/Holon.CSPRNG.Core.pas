@@ -14,7 +14,7 @@ type
   // Manual lifetime, like the classic TCustomPRNG path: the creator frees it.
   // Not an IPRNG and not reference counted, so the TInterfacedObject hazard in
   // CLAUDE.md cannot arise here.
-  TCustomCSPRNG = class
+  TCustomCSPRNG = class abstract
   public
     function Next: UInt32; virtual; abstract;
   end;

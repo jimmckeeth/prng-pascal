@@ -43,7 +43,7 @@ type
   public
     procedure Progress(Sender: TObject; AStep, ATotal: Integer;
       ASubject: TBenchSubject; AKind: TBenchKind);
-    procedure Result(Sender: TObject; const AResult: TBenchResult);
+    procedure Measured(Sender: TObject; const AResult: TBenchResult);
   end;
 
 procedure TConsoleListener.Progress(Sender: TObject; AStep, ATotal: Integer;
@@ -53,7 +53,7 @@ begin
   FTotal := ATotal;
 end;
 
-procedure TConsoleListener.Result(Sender: TObject; const AResult: TBenchResult);
+procedure TConsoleListener.Measured(Sender: TObject; const AResult: TBenchResult);
 var
   W: Integer;
 begin
@@ -408,7 +408,7 @@ begin
 
       Runner.Settings := Options.Settings;
       Runner.OnProgress := Listener.Progress;
-      Runner.OnResult := Listener.Result;
+      Runner.OnResult := Listener.Measured;
       Listener.FQuiet := Options.Quiet;
       Listener.FToStdErr := Options.Markdown;
 

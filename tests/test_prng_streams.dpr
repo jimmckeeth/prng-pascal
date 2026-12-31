@@ -32,7 +32,7 @@ uses
   Holon.PRNG.LXM, Holon.PRNG.CWG;
 
 type
-  TSeedAccess = class(TCustomPRNG);
+  TSeedAccess = class abstract(TCustomPRNG);
 
 const
   Header = 'Generator,Param,Seed,Digest';
