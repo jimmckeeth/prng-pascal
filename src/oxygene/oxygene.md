@@ -283,6 +283,19 @@ redundant here.) Noted for completeness; not a request.
 
 ---
 
+### 2.8 A long chain of `+` overflows the compiler's stack (3169)
+
+`EBuild` died with `Stack overflow.` and no error message while compiling `ResultsToJSON` in
+`samples/benchmark/cli/Holon.PRNG.Bench.Report.pas`, which built its header in one expression
+of 86 string `+` operators. The trace repeats `GenerateCallExpression`, `GenerateExpression`
+and `CallMethod` once per operator.
+
+- It is intermittent: the same sources built in some runs and crashed in others.
+  With `DOTNET_TieredCompilation=0` the one run tried succeeded, so the stack used
+  probably depends on how far .NET has optimised the compiler's own code.
+- Workaround used: the expression is split into several statements.
+- Suggestion: generate a left-leaning chain in a loop, or report an error naming the line.
+
 ## 3. Library and platform gaps
 
 ### 3.1 No reliable way to find the running executable's path
@@ -417,6 +430,13 @@ E: Reference 'Island.DelphiSupport' could not be resolved for target 'Linux' (Is
   compile: the converted project lacks units it needs (`Holon.PRNG.Interfaces`, for one), and
   there are errors such as `Method has no result`. I did not pursue it further, given the class
   model and `Exception` problems above.
+- With a `Delphi 13` support folder installed the references resolve, and the conversion then fails
+  on the sources: `equals (=) expected, got open parenthesis` and `period (.) expected` in the
+  `.dpr` (see [2.1](#21-a-program-does-not-accept-routines-with-a-local-var-section)), and
+  `Unknown namespace "Holon.PRNG.BBS" in uses list` for every unit that Delphi would find through
+  the search path, because the converted project lists only the files named in the `.dproj`.
+- Water also rewrote the case of identifiers (`Inc` to `inc`) and added a byte order mark in 30 of
+  the shared source files. The changes are harmless, but they show up in `git status`.
 - The missing folder is only a warning, and the error that follows does not mention the Delphi
   version. An error naming the supported versions would have saved time.
 
