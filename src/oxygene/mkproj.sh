@@ -14,6 +14,7 @@ cat <<X
     <Mode>Island</Mode>
     <SubMode>Linux</SubMode>
     <DelphiCompatibility>True</DelphiCompatibility>
+    <WarnOnCaseMismatch>False</WarnOnCaseMismatch>
     <OutputPath>..\..\out</OutputPath>
   </PropertyGroup>
   <ItemGroup>

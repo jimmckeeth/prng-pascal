@@ -7,6 +7,7 @@
     <AssemblyName>test_prng_trace</AssemblyName>
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
     <DelphiCompatibility>True</DelphiCompatibility>
+    <WarnOnCaseMismatch>False</WarnOnCaseMismatch>
     <DefineConstants>PRNG_TRACE</DefineConstants>
     <OutputPath>..\..\out</OutputPath>
   </PropertyGroup>

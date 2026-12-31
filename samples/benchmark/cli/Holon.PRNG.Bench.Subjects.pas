@@ -25,7 +25,7 @@ type
   TBenchGroup = (bgBaseline, bgRTL, bgLibrary, bgCSPRNG, bgPCGPascal);
 
   { TBenchSubject }
-  TBenchSubject = class
+  TBenchSubject = class abstract
   private
     FName: string;
     FVariant: string;

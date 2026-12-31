@@ -274,6 +274,10 @@ W: Case for identifier "Assigned" does not match original case "assigned"
 In a case-insensitive Pascal dialect this is not a defect, so it is only noise
 there. It could be suppressed when `DelphiCompatibility` is on.
 
+Workaround used: `<WarnOnCaseMismatch>False</WarnOnCaseMismatch>` in every project here. With it, and
+a few real fixes, the solution builds with no warnings or hints. It should also keep Water from
+rewriting the shared sources to match, but that has not been tried in the IDE.
+
 ### 2.7 `FillChar` and untyped `var` parameters
 
 Island has no untyped `var` parameters, so `FillChar(LSeed, SizeOf(LSeed), 0)` on a
@@ -443,7 +447,7 @@ E: Reference 'Island.DelphiSupport' could not be resolved for target 'Linux' (Is
 - The missing folder is only a warning, and the error that follows does not mention the Delphi
   version. An error naming the supported versions would have saved time.
 
-Use `prng-pascal-oxygene.sln` in this folder instead. Its projects reference no Delphi library.
+Use `prng-pascal-oxygene.sln` in the repo root instead. Its projects reference no Delphi library.
 
 ---
 

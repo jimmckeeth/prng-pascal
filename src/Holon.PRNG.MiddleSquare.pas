@@ -13,7 +13,6 @@ type
   TMiddleSquare = class(TCustomPRNG)
   private
     FState: UInt64;
-    FDigits: Integer;
     FDivisor: UInt64;
     FModulo: UInt64;
   protected
@@ -35,7 +34,6 @@ begin
   if (ADigits mod 2 <> 0) or (ADigits <= 0) or (ADigits > 8) then
     raise Exception.Create('Digits must be an even number between 2 and 8');
 
-  FDigits := ADigits;
   FDivisor := 1;
   FModulo := 1;
 

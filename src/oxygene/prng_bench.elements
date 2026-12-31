@@ -7,6 +7,7 @@
     <AssemblyName>prng_bench</AssemblyName>
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
     <DelphiCompatibility>True</DelphiCompatibility>
+    <WarnOnCaseMismatch>False</WarnOnCaseMismatch>
     <OutputPath>..\..\out</OutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Target)' == 'Windows'">

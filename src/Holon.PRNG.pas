@@ -21,7 +21,7 @@ type
   // interface-typed variable, which is what keeps the refcount inert for every
   // directly-constructed generator. Only Holon.PRNG.Provider-vended instances
   // are held as IPRNG, and those are never manually freed.
-  TCustomPRNG = class(TInterfacedObject, IPRNG)
+  TCustomPRNG = class abstract(TInterfacedObject, IPRNG)
   private
     FOnTrace: TPRNGTraceEvent;
   protected
@@ -39,7 +39,7 @@ type
   { TBitPRNG }
   // Base for generators whose native output is a single bit. Descendants
   // implement NextBit; Next packs 32 of them, least significant bit first.
-  TBitPRNG = class(TCustomPRNG)
+  TBitPRNG = class abstract(TCustomPRNG)
   public
     function NextBit: Byte; virtual; abstract;
     function Next: UInt32; override;

@@ -29,3 +29,8 @@ OSX64/
 *.deployproj
 *.rtl2.elements
 *.win-*.elements
+
+# Water per-user and cache files
+*.water.cache
+*.water.user
+*.elements.user

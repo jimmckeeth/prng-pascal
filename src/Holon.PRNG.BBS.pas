@@ -24,7 +24,7 @@ type
     FM: UInt64;
     // True when M is too large for a single multiply to stay exact.
     FWideModulus: Boolean;
-    function MulMod(A, B, M: UInt64): UInt64;
+    function MulMod(A, B, AM: UInt64): UInt64;
   protected
     procedure SetSeed(ASeed: UInt64); override;
   public
@@ -54,26 +54,26 @@ end;
 
 { TBlumBlumShub }
 
-function TBlumBlumShub.MulMod(A, B, M: UInt64): UInt64;
+function TBlumBlumShub.MulMod(A, B, AM: UInt64): UInt64;
 var
   Res: UInt64;
 begin
   // The only caller squares the state, which SetSeed and every step keep below
-  // M, so neither operand needs reducing first.
+  // AM, so neither operand needs reducing first.
   //
-  // When M fits in 32 bits the product of two residues is at most 64 bits, so
+  // When AM fits in 32 bits the product of two residues is at most 64 bits, so
   // the single multiply is exact. That covers every modulus built by the
   // Create(Seed, P, Q) overload.
   if not FWideModulus then
   begin
-    Result := (A * B) mod M;
+    Result := (A * B) mod AM;
     Exit;
   end;
 
   // Russian-peasant multiplication, adding and doubling under the modulus so
-  // that no intermediate exceeds a UInt64. Res and A stay below M <= 2^63 - 1,
+  // that no intermediate exceeds a UInt64. Res and A stay below AM <= 2^63 - 1,
   // so Res + A and A shl 1 are below 2M: they cannot overflow, and one
-  // conditional subtraction reduces them -- the same result as "mod M"
+  // conditional subtraction reduces them -- the same result as "mod AM"
   // without two 64-bit divisions per bit of B.
   //
   // Every condition here depends on effectively random state bits, so each is
@@ -84,9 +84,9 @@ begin
   while B > 0 do
   begin
     Res := Res + (A and UInt64(-Int64(B and 1)));
-    Res := Res - (M and UInt64(-Int64(Ord(Res >= M))));
+    Res := Res - (AM and UInt64(-Int64(Ord(Res >= AM))));
     A := A shl 1;
-    A := A - (M and UInt64(-Int64(Ord(A >= M))));
+    A := A - (AM and UInt64(-Int64(Ord(A >= AM))));
     B := B shr 1;
   end;
   Result := Res;

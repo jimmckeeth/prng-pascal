@@ -34,7 +34,9 @@ Each project has a `Windows` and a `Linux` target, both x86_64. Pick one with
 `--targets:Windows`, and add `--setting:Architecture=i386` for Win32.
 
 In the Water IDE, run `python gen_all.py` once (and again after editing a test or
-`prng_bench.dpr`), then open `prng-pascal-oxygene.sln`. These projects reference Elements
+`prng_bench.dpr`), then open `prng-pascal-oxygene.sln` in the repo root. `gen_all.py` turns each
+program into a unit in `gen/`, which is not in git, because Oxygene cannot compile a `program`
+whose routines have a local `var` section ([oxygene.md 2.1](oxygene.md#21-a-program-does-not-accept-routines-with-a-local-var-section)). These projects reference Elements
 RTL2, not the Delphi RTL, so they need no Delphi SDK. A project that Water converts from a
 `.dproj` is a different thing: it references `Island.DelphiSupport` and `Delphi.rtl`.
 
